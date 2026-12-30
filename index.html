@@ -1,0 +1,3537 @@
+<!DOCTYPE html>
+<html lang="ms" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="KiraKira" />
+  <meta name="description" content="KiraKira — Aplikasi PWA pengurusan gaji bulanan, komitmen tetap, dan penjejak hutang." />
+  <title>KiraKira — Bajet Gaji & Komitmen</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23090d16'/%3E%3Ccircle cx='144' cy='48' r='14' fill='%2310b981'/%3E%3Cpath d='M48 52v88M48 98l40-46M64 82l30 58M112 52v88M112 98l36-42M124 84l26 56' stroke='%23f8fafc' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <style>
+    :root {
+      --bg-base: #090d16;
+      --bg-surface: #111827;
+      --bg-elevated: #182235;
+      --bg-input: #0d1321;
+      --border: rgba(148, 163, 184, 0.12);
+      --border-strong: rgba(148, 163, 184, 0.22);
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.15);
+      --sky: #38bdf8;
+      --sky-soft: rgba(56, 189, 248, 0.14);
+      --violet: #a855f7;
+      --violet-soft: rgba(168, 85, 247, 0.14);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background: var(--bg-base);
+      color: var(--text-primary);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.45;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      overscroll-behavior-y: none;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    /* App Container (Mobile-first centered shell) */
+    .app-container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding-bottom: calc(88px + var(--safe-bottom));
+      position: relative;
+      background: var(--bg-base);
+    }
+
+    @media (min-width: 520px) {
+      body {
+        background: #05070d;
+      }
+      .app-container {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 0 50px rgba(0, 0, 0, 0.65);
+      }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ==================== LOCK SCREEN ==================== */
+    .lock-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.12), transparent 55%), var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: calc(28px + var(--safe-top)) 24px calc(28px + var(--safe-bottom));
+    }
+
+    .lock-brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .lock-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      background: linear-gradient(145deg, #132238, #0c1322);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 30px rgba(16, 185, 129, 0.16);
+      margin-bottom: 14px;
+    }
+
+    .lock-title {
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .lock-subtitle {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      max-width: 290px;
+    }
+
+    .pin-display-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      max-width: 320px;
+    }
+
+    .pin-dots {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      min-height: 22px;
+      align-items: center;
+    }
+
+    .pin-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      transition: all 0.15s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      box-shadow: 0 0 10px rgba(16, 185, 129, 0.55);
+      transform: scale(1.08);
+    }
+
+    .pin-dot.error {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .lock-status-msg {
+      font-size: 0.82rem;
+      min-height: 20px;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .lock-status-msg.err {
+      color: #f87171;
+      font-weight: 600;
+    }
+
+    .lock-status-msg.ok {
+      color: var(--emerald);
+      font-weight: 600;
+    }
+
+    .bio-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: transform 0.15s ease, background 0.2s;
+    }
+
+    .bio-trigger-btn:active {
+      transform: scale(0.96);
+    }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .key-btn {
+      height: 62px;
+      border-radius: 18px;
+      background: rgba(24, 34, 53, 0.72);
+      border: 1px solid var(--border);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.12s, transform 0.1s;
+      user-select: none;
+    }
+
+    .key-btn:active {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.45);
+      transform: scale(0.95);
+    }
+
+    .key-btn.action-key {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .key-btn.action-key:disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    /* ==================== TOP HEADER & MONTH BAR ==================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(9, 13, 22, 0.88);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + var(--safe-top)) 16px 12px;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.15));
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 0.92rem;
+      color: var(--emerald);
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.08rem;
+      letter-spacing: -0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+    }
+
+    .sync-pill:active {
+      transform: scale(0.96);
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .sync-dot.synced { background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
+    .sync-dot.pending { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+    .sync-dot.offline { background: var(--red); }
+    .sync-dot.syncing {
+      background: var(--sky);
+      animation: pulse 0.9s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 0.35; transform: scale(0.85); }
+      to { opacity: 1; transform: scale(1.2); }
+    }
+
+    .icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+      color: var(--text-primary);
+    }
+
+    /* Month switcher */
+    .month-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px 6px;
+    }
+
+    .month-nav-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .month-nav-btn:active {
+      background: rgba(16, 185, 129, 0.16);
+      color: var(--emerald);
+    }
+
+    .month-center {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 4px 12px;
+      border-radius: 8px;
+    }
+
+    .month-picker-native {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* ==================== MAIN CONTENT & CARDS ==================== */
+    .page-content {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Hero Balance Card */
+    .hero-card {
+      background: linear-gradient(145deg, #112233 0%, #0d1726 100%);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-card.warn {
+      background: linear-gradient(145deg, #241d11 0%, #141724 100%);
+      border-color: rgba(245, 158, 11, 0.35);
+    }
+
+    .hero-card.danger {
+      background: linear-gradient(145deg, #291419 0%, #141624 100%);
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .hero-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .hero-amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-top: 4px;
+      color: #34d399;
+    }
+
+    .hero-card.warn .hero-amount { color: #fbbf24; }
+    .hero-card.danger .hero-amount { color: #f87171; }
+
+    .hero-badge {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: #34d399;
+      white-space: nowrap;
+    }
+
+    .hero-card.warn .hero-badge {
+      background: var(--amber-soft);
+      color: #fbbf24;
+    }
+
+    .hero-card.danger .hero-badge {
+      background: var(--red-soft);
+      color: #f87171;
+    }
+
+    .hero-meter {
+      margin-top: 14px;
+    }
+
+    .meter-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #10b981, #34d399);
+      transition: width 0.35s ease;
+    }
+
+    .hero-card.warn .meter-fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+    .hero-card.danger .meter-fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+    .hero-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 7px;
+    }
+
+    /* 4 Summary Grid Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stat-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stat-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .stat-value {
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 2px;
+    }
+
+    .stat-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .text-emerald { color: #34d399; }
+    .text-amber { color: #fbbf24; }
+    .text-red { color: #f87171; }
+    .text-sky { color: #38bdf8; }
+    .text-violet { color: #c084fc; }
+
+    .tiny-link-btn {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--sky);
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--sky-soft);
+    }
+
+    /* Section Card */
+    .section-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .section-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .count-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text-secondary);
+    }
+
+    .count-pill.urgent {
+      background: var(--red-soft);
+      color: #f87171;
+    }
+
+    /* Due Soon Items */
+    .due-list, .commitment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      transition: border-color 0.15s ease;
+    }
+
+    .item-card.paid {
+      opacity: 0.74;
+      border-color: rgba(16, 185, 129, 0.22);
+      background: rgba(17, 24, 39, 0.65);
+    }
+
+    .item-card.overdue {
+      border-color: rgba(239, 68, 68, 0.4);
+    }
+
+    .item-card.duesoon {
+      border-color: rgba(245, 158, 11, 0.38);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .check-circle {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      transition: all 0.15s;
+    }
+
+    .check-circle.checked {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #04130d;
+    }
+
+    .item-title {
+      font-weight: 700;
+      font-size: 0.94rem;
+      word-break: break-word;
+    }
+
+    .item-card.paid .item-title {
+      text-decoration: line-through;
+      color: var(--text-secondary);
+    }
+
+    .item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 5px;
+    }
+
+    .badge {
+      font-size: 0.69rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cat-Fixed { background: var(--sky-soft); color: #38bdf8; }
+    .cat-Debt { background: var(--red-soft); color: #f87171; }
+    .cat-Variable { background: var(--amber-soft); color: #fbbf24; }
+    .cat-Savings { background: var(--violet-soft); color: #c084fc; }
+
+    .badge-paid { background: var(--emerald-soft); color: #34d399; }
+    .badge-unpaid { background: rgba(148, 163, 184, 0.13); color: #cbd5e1; }
+    .badge-overdue { background: var(--red-soft); color: #f87171; }
+    .badge-soon { background: var(--amber-soft); color: #fbbf24; }
+
+    .item-amount-col {
+      text-align: right;
+      flex-shrink: 0;
+    }
+
+    .item-amount {
+      font-weight: 800;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+
+    .item-due {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .item-notes {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      margin-top: 8px;
+      padding-top: 7px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .item-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .mini-btn {
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .mini-btn:active {
+      transform: scale(0.95);
+    }
+
+    .mini-btn.pay {
+      background: var(--emerald-soft);
+      color: #34d399;
+    }
+
+    .mini-btn.cal {
+      background: var(--sky-soft);
+      color: #38bdf8;
+    }
+
+    .mini-btn.del {
+      color: #f87171;
+      background: rgba(239, 68, 68, 0.09);
+    }
+
+    /* Category Breakdown Progress Bars */
+    .cat-progress-list {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      margin-top: 12px;
+    }
+
+    .cat-bar-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .cat-bar-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.81rem;
+      font-weight: 600;
+    }
+
+    .cat-bar-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      overflow: hidden;
+    }
+
+    .cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    /* Filter Pills */
+    .filter-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .filter-scroll::-webkit-scrollbar { display: none; }
+
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.79rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .chip.active {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    /* Insights Cards */
+    .insight-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .insight-box {
+      padding: 13px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border-left: 4px solid var(--sky);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .insight-box.good { border-left-color: var(--emerald); }
+    .insight-box.warn { border-left-color: var(--amber); }
+    .insight-box.bad { border-left-color: var(--red); }
+
+    .insight-heading {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .insight-desc {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .chart-wrap {
+      position: relative;
+      height: 220px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 0.88rem;
+      transition: transform 0.12s, opacity 0.15s;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+
+    .btn-full { width: 100%; }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 13px;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 11px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 24px 14px;
+      color: var(--text-secondary);
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Floating Action Button */
+    .fab {
+      position: fixed;
+      right: max(18px, calc(50% - 222px));
+      bottom: calc(82px + var(--safe-bottom));
+      width: 54px;
+      height: 54px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #03150e;
+      box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 45;
+      transition: transform 0.15s;
+    }
+
+    .fab:active { transform: scale(0.92); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(13, 19, 33, 0.94);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 6px calc(8px + var(--safe-bottom));
+      z-index: 50;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 0;
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-item.active {
+      color: var(--emerald);
+    }
+
+    .nav-item svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(3, 6, 12, 0.78);
+      backdrop-filter: blur(4px);
+      z-index: 100;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-strong);
+      border-radius: 22px 22px 0 0;
+      padding: 18px 18px calc(24px + var(--safe-bottom));
+      animation: slideUp 0.2s ease-out;
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(40px); opacity: 0.5; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10000;
+      background: #1e293b;
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-chip {
+      font-size: 0.73rem;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+
+    .preset-chip:active {
+      border-color: var(--emerald);
+      color: var(--emerald);
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+      gap: 12px;
+    }
+
+    .settings-row:last-child {
+      border-bottom: none;
+    }
+
+    .settings-label {
+      font-weight: 600;
+      font-size: 0.88rem;
+    }
+
+    .settings-sub {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Toast Feedback -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- ==================== BIOMETRIC & PIN LOCK SCREEN ==================== -->
+  <section id="lockScreen" class="lock-screen" aria-label="Skrin Kunci Keselamatan">
+    <div class="lock-brand">
+      <div class="lock-logo">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <h1 class="lock-title">KiraKira</h1>
+      <p id="lockSubtitle" class="lock-subtitle">Masukkan PIN keselamatan atau gunakan Cap Jari / Face ID</p>
+    </div>
+
+    <div class="pin-display-wrap">
+      <div id="pinDots" class="pin-dots"></div>
+      <p id="lockStatusMsg" class="lock-status-msg"></p>
+      <button id="bioUnlockBtn" type="button" class="bio-trigger-btn hidden" onclick="triggerBiometricAction()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/>
+          <path d="M14 13.12c0 2.38 0 6.38-1 8.88"/>
+          <path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/>
+          <path d="M2 12a10 10 0 0 1 18-6"/>
+          <path d="M2 16h.01"/>
+          <path d="M21.8 16c.2-2 .131-5.354 0-6"/>
+          <path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/>
+          <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
+          <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
+        </svg>
+        <span id="bioBtnLabel">Buka dengan Cap Jari / Face ID</span>
+      </button>
+    </div>
+
+    <div class="keypad" role="group" aria-label="Pad Nombor PIN">
+      <button type="button" class="key-btn" onclick="pressPinKey('1')">1</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('2')">2</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('3')">3</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('4')">4</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('5')">5</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('6')">6</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('7')">7</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('8')">8</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('9')">9</button>
+      <button type="button" class="key-btn" onclick="backspacePin()" aria-label="Padam">⌫</button>
+      <button type="button" class="key-btn" onclick="pressPinKey('0')">0</button>
+      <button id="pinSubmitKey" type="button" class="key-btn action-key" onclick="submitPin()" disabled>OK</button>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="app-container hidden">
+    <!-- Sticky Header -->
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand-lockup">
+          <div class="brand-badge">KK</div>
+          <div>
+            <div class="brand-name">KiraKira</div>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="syncHeaderBtn" type="button" class="sync-pill" onclick="handleManualSyncClick()" title="Sync ke Google Sheets">
+            <span id="syncDot" class="sync-dot"></span>
+            <span id="syncText">Lokal</span>
+          </button>
+          <button type="button" class="icon-btn" onclick="lockAppNow()" title="Kunci Aplikasi">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Month Navigator -->
+      <div class="month-bar">
+        <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Bulan Sebelumnya">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <div class="month-center">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+          </svg>
+          <span id="activeMonthLabel">Disember 2026</span>
+          <input id="monthPickerInput" type="month" class="month-picker-native" onchange="setMonthYear(this.value)" />
+        </div>
+        <button type="button" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Bulan Seterusnya">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ==================== TAB 1: HOME (UTAMA) ==================== -->
+    <main id="tab-home" class="page-content">
+      <!-- Net Balance Hero Card -->
+      <div id="heroCard" class="hero-card">
+        <div class="hero-top">
+          <div>
+            <div class="hero-label" data-i18n="netBalanceLabel">Baki Bersih (Selamat Belanja)</div>
+            <div id="heroNetBalance" class="hero-amount">RM 0.00</div>
+          </div>
+          <span id="heroHealthBadge" class="hero-badge">Sihat</span>
+        </div>
+        <div class="hero-meter">
+          <div class="meter-track">
+            <div id="heroMeterFill" class="meter-fill" style="width: 0%"></div>
+          </div>
+          <div class="hero-meta">
+            <span id="heroUsedPct">0% komitmen daripada pendapatan</span>
+            <span id="heroDailySafe">RM 0.00 / hari</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Top Summary Cards -->
+      <div class="summary-grid">
+        <div class="stat-card">
+          <div class="stat-header">
+            <span data-i18n="totalIncome">Jumlah Pendapatan</span>
+            <button type="button" class="tiny-link-btn" onclick="openIncomeModal()" data-i18n="editBtn">Ubah</button>
+          </div>
+          <div id="cardTotalIncome" class="stat-value text-sky">RM 0.00</div>
+          <div id="cardIncomeSub" class="stat-sub">Gaji + Sampingan</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span data-i18n="totalCommitments">Komitmen & Hutang</span>
+          </div>
+          <div id="cardTotalCommitments" class="stat-value">RM 0.00</div>
+          <div id="cardCommitmentsCount" class="stat-sub">0 rekod bulan ini</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span data-i18n="totalPaid">Sudah Dibayar</span>
+          </div>
+          <div id="cardTotalPaid" class="stat-value text-emerald">RM 0.00</div>
+          <div id="cardPaidCount" class="stat-sub">0 selesai</div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-header">
+            <span data-i18n="totalUnpaid">Belum Dibayar</span>
+          </div>
+          <div id="cardTotalUnpaid" class="stat-value text-amber">RM 0.00</div>
+          <div id="cardUnpaidCount" class="stat-sub">0 tertunggak/belum</div>
+        </div>
+      </div>
+
+      <!-- Notification Permission Banner (if not granted) -->
+      <div id="notifBanner" class="section-card hidden" style="padding: 12px 14px; border-color: rgba(56, 189, 248, 0.3);">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
+          <div style="font-size:0.8rem; color:var(--text-secondary);">
+            🔔 <strong style="color:var(--text-primary);">Aktifkan Peringatan Bil</strong> supaya tidak terlepas tarikh bayaran.
+          </div>
+          <button type="button" class="mini-btn cal" onclick="requestNotificationAccess()">Benarkan</button>
+        </div>
+      </div>
+
+      <!-- Due Soon / Overdue Section -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>⏰</span>
+            <span data-i18n="dueSoonTitle">Perlu Dibayar Segera (≤ 3 Hari)</span>
+          </div>
+          <span id="dueSoonCount" class="count-pill">0</span>
+        </div>
+        <div id="dueSoonList" class="due-list"></div>
+      </div>
+
+      <!-- Quick Category Breakdown on Home -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>📊</span>
+            <span data-i18n="categoryBreakdown">Pecahan Kategori</span>
+          </div>
+          <button type="button" class="tiny-link-btn" onclick="switchTab('insights')">Analisis Penuh →</button>
+        </div>
+        <div id="homeCategoryBars" class="cat-progress-list"></div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 2: COMMITMENTS (KOMITMEN) ==================== -->
+    <main id="tab-commitments" class="page-content hidden">
+      <!-- Quick Actions Bar -->
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="btn btn-secondary" style="flex:1; padding:10px 12px; font-size:0.81rem;" onclick="openCopyMonthModal()">
+          📋 <span data-i18n="copyRecurringBtn">Salin Komitmen Tetap ke Bulan Baru</span>
+        </button>
+      </div>
+
+      <!-- Search & Status Filter -->
+      <div class="form-row-2" style="margin-bottom: -4px;">
+        <input id="searchInput" type="search" class="form-input" placeholder="Cari komitmen..." oninput="renderCommitmentsTab()" style="padding: 9px 12px; font-size: 0.84rem;" />
+        <select id="statusFilterSelect" class="form-select" onchange="renderCommitmentsTab()" style="padding: 9px 12px; font-size: 0.84rem;">
+          <option value="ALL">Semua Status</option>
+          <option value="Unpaid">Belum Bayar</option>
+          <option value="Paid">Sudah Bayar</option>
+        </select>
+      </div>
+
+      <!-- Category Filter Chips -->
+      <div id="categoryFilterBar" class="filter-scroll">
+        <button type="button" class="chip active" data-cat="ALL" onclick="setCategoryFilter('ALL')">Semua</button>
+        <button type="button" class="chip" data-cat="Fixed" onclick="setCategoryFilter('Fixed')">Tetap (Fixed)</button>
+        <button type="button" class="chip" data-cat="Debt" onclick="setCategoryFilter('Debt')">Hutang (Debt)</button>
+        <button type="button" class="chip" data-cat="Variable" onclick="setCategoryFilter('Variable')">Berubah (Variable)</button>
+        <button type="button" class="chip" data-cat="Savings" onclick="setCategoryFilter('Savings')">Simpanan (Savings)</button>
+      </div>
+
+      <!-- Commitments List -->
+      <div id="commitmentsContainer" class="commitment-list"></div>
+    </main>
+
+    <!-- ==================== TAB 3: INSIGHTS (ANALISIS) ==================== -->
+    <main id="tab-insights" class="page-content hidden">
+      <!-- Automated Smart Insights -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>🧠</span>
+            <span data-i18n="smartInsightsTitle">Rumusan & Analisis Pintar</span>
+          </div>
+          <span id="dsrBadge" class="count-pill">DSR 0%</span>
+        </div>
+        <div id="smartInsightsList" class="insight-list"></div>
+      </div>
+
+      <!-- Doughnut Chart: Spending by Category -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>🍩</span>
+            <span>Carta Agihan Komitmen & Baki</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div id="insightsCategoryBars" class="cat-progress-list"></div>
+      </div>
+
+      <!-- 6-Month Trend Bar Chart -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>📈</span>
+            <span>Trend 6 Bulan (Pendapatan vs Komitmen)</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+    </main>
+
+    <!-- ==================== TAB 4: SETTINGS (TETAPAN) ==================== -->
+    <main id="tab-settings" class="page-content hidden">
+      <!-- Google Sheets Cloud Sync Setup -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>☁️</span>
+            <span>Google Sheets Database (Apps Script)</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gsheetUrlInput">URL Web App Google Apps Script (`.../exec`)</label>
+          <input id="gsheetUrlInput" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="gsheetSecretInput">API Secret (Pilihan — jika ditetapkan dalam Script Properties)</label>
+          <input id="gsheetSecretInput" type="password" class="form-input" placeholder="Biarkan kosong jika tiada" />
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="btn btn-primary btn-full" onclick="saveAndSyncGSheet()">
+            🔄 Simpan URL & Sync ke GSheet Sekarang
+          </button>
+          <div class="form-row-2">
+            <button type="button" class="btn btn-secondary" onclick="pullFromGSheet()" style="font-size:0.8rem;">
+              ⬇️ Tarik Data GSheet
+            </button>
+            <button type="button" class="btn btn-secondary" onclick="pushOverwriteGSheet()" style="font-size:0.8rem;">
+              ⬆️ Tulis Ganti GSheet
+            </button>
+          </div>
+        </div>
+        <p id="lastSyncInfo" style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">
+          Status: Menggunakan simpanan lokal (localStorage).
+        </p>
+      </div>
+
+      <!-- Security: Biometric & PIN -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>🔐</span>
+            <span>Keselamatan & Biometrik</span>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Log Masuk Cap Jari / Face ID</div>
+            <div id="bioSettingStatus" class="settings-sub">WebAuthn Platform Authenticator</div>
+          </div>
+          <button id="bioToggleBtn" type="button" class="mini-btn pay" onclick="toggleBiometricSetting()">Aktifkan</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Tukar PIN Keselamatan (4–6 Digit)</div>
+            <div class="settings-sub">PIN sandaran jika biometrik gagal</div>
+          </div>
+          <button type="button" class="mini-btn cal" onclick="startPinReset()">Tukar PIN</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Auto-Kunci Bila Tukar Aplikasi</div>
+            <div class="settings-sub">Kunci semula selepas 60 saat di latar belakang</div>
+          </div>
+          <input id="autoLockToggle" type="checkbox" style="width:20px; height:20px; accent-color:#10b981;" onchange="toggleAutoLock(this.checked)" />
+        </div>
+      </div>
+
+      <!-- Notifications & Language -->
+      <div class="section-card">
+        <div class="section-head">
+          <div class="section-title">
+            <span>⚙️</span>
+            <span>Peringatan, Bahasa & Data</span>
+          </div>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Notifikasi Peringatan Bil</div>
+            <div id="notifStatusText" class="settings-sub">Status kebenaran pelayar</div>
+          </div>
+          <button type="button" class="mini-btn cal" onclick="testOrEnableNotification()">Uji / Aktifkan</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Bahasa Antaramuka (UI Language)</div>
+            <div class="settings-sub">Bahasa Melayu (Lalai) / English</div>
+          </div>
+          <select id="langSelect" class="form-select" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="changeLanguage(this.value)">
+            <option value="ms">Bahasa Melayu</option>
+            <option value="en">English</option>
+          </select>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Data Contoh (Demo Gaji & Komitmen)</div>
+            <div class="settings-sub">Muatkan contoh rekod untuk mencuba carta & DSR</div>
+          </div>
+          <button type="button" class="mini-btn pay" onclick="loadSampleData()">Muat Contoh</button>
+        </div>
+
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Eksport / Import Sandaran JSON</div>
+            <div class="settings-sub">Simpan salinan lokal di telefon anda</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" class="mini-btn" onclick="exportBackupJson()">Eksport</button>
+            <label class="mini-btn" style="cursor:pointer;">
+              Import
+              <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Floating Add Commitment Button -->
+    <button type="button" class="fab" onclick="openCommitmentModal()" aria-label="Tambah Komitmen atau Hutang">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav" aria-label="Navigasi Utama">
+      <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span data-i18n="navHome">Utama</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="commitments" onclick="switchTab('commitments')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
+        </svg>
+        <span data-i18n="navCommitments">Komitmen</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="insights" onclick="switchTab('insights')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
+        </svg>
+        <span data-i18n="navInsights">Analisis</span>
+      </button>
+
+      <button type="button" class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span data-i18n="navSettings">Tetapan</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL 1: SALARY & INCOME ==================== -->
+  <div id="incomeModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('incomeModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">💰 Gaji & Pendapatan (<span id="incomeModalMonth"></span>)</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('incomeModal')">✕</button>
+      </div>
+
+      <button type="button" class="mini-btn cal" style="margin-bottom:14px;" onclick="copyPreviousMonthSalary()">
+        📋 Salin Gaji Bulan Lepas
+      </button>
+
+      <form onsubmit="saveIncomeForm(event)">
+        <div class="form-group">
+          <label class="form-label" for="netSalaryInput">Gaji Bersih Bulanan (RM)</label>
+          <input id="netSalaryInput" type="number" step="0.01" min="0" class="form-input" placeholder="Contoh: 4500.00" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="sideIncomeInput">Pendapatan Sampingan / Bonus / OT (RM)</label>
+          <input id="sideIncomeInput" type="number" step="0.01" min="0" class="form-input" placeholder="Contoh: 500.00" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="incomeNotesInput">Nota (Pilihan)</label>
+          <input id="incomeNotesInput" type="text" class="form-input" placeholder="Contoh: Termasuk elaun & freelance" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Simpan Pendapatan</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: ADD / EDIT COMMITMENT ==================== -->
+  <div id="commitmentModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('commitmentModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="commitmentModalTitle" class="modal-title">Tambah Komitmen / Hutang</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('commitmentModal')">✕</button>
+      </div>
+
+      <!-- Quick Presets -->
+      <div id="presetBar" class="preset-grid">
+        <button type="button" class="preset-chip" onclick="applyPreset('Sewa / Pinjaman Rumah', 'Fixed', 28)">🏠 Rumah</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Ansuran Kereta', 'Debt', 28)">🚗 Kereta</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Ansuran Motosikal', 'Debt', 28)">🏍️ Motosikal</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Bil Elektrik & Air', 'Fixed', 15)">⚡ Elektrik/Air</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Internet & Telco', 'Fixed', 20)">🌐 Internet</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Kad Kredit', 'Debt', 25)">💳 Kad Kredit</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Pinjaman Peribadi', 'Debt', 28)">🏦 Pinjaman Peribadi</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Simpanan / Pelaburan', 'Savings', 5)">💎 Simpanan</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Belanja Harian & Dapur', 'Variable', 30)">🛒 Belanja Harian</button>
+      </div>
+
+      <form onsubmit="saveCommitmentForm(event)">
+        <input id="itemIdInput" type="hidden" />
+
+        <div class="form-group">
+          <label class="form-label" for="itemNameInput">Nama Komitmen / Hutang</label>
+          <input id="itemNameInput" type="text" class="form-input" placeholder="Contoh: Ansuran Kereta Myvi" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="itemCategoryInput">Kategori</label>
+            <select id="itemCategoryInput" class="form-select">
+              <option value="Fixed">Tetap (Fixed)</option>
+              <option value="Debt">Hutang (Debt)</option>
+              <option value="Variable">Berubah (Variable)</option>
+              <option value="Savings">Simpanan (Savings)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemAmountInput">Jumlah (RM)</label>
+            <input id="itemAmountInput" type="number" step="0.01" min="0" class="form-input" placeholder="0.00" required />
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="itemDueDateInput">Tarikh Akhir Bayaran</label>
+            <input id="itemDueDateInput" type="date" class="form-input" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="itemStatusInput">Status Bayaran</label>
+            <select id="itemStatusInput" class="form-select">
+              <option value="Unpaid">Belum Bayar (Unpaid)</option>
+              <option value="Paid">Selesai (Paid)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="itemMonthInput">Bulan / Tahun Rekod</label>
+          <input id="itemMonthInput" type="month" class="form-input" required />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="itemNotesInput">Nota (No. Akaun / Baki Ansuran / Rujukan)</label>
+          <input id="itemNotesInput" type="text" class="form-input" placeholder="Contoh: Maybank Auto-debit / Baki 24 bulan" />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-full">Simpan Rekod</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: COPY RECURRING COMMITMENTS ==================== -->
+  <div id="copyMonthModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('copyMonthModal')">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title">📋 Salin Komitmen Tetap ke Bulan Baru</h2>
+        <button type="button" class="icon-btn" onclick="closeModal('copyMonthModal')">✕</button>
+      </div>
+
+      <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">
+        Salin komitmen berulang supaya anda tidak perlu menaip semula setiap bulan. Status akan ditetapkan semula kepada <strong>Belum Bayar</strong> dan tarikh akhir disesuaikan ke bulan sasaran.
+      </p>
+
+      <form onsubmit="executeCopyRecurring(event)">
+        <div class="form-row-2">
+          <div class="form-group">
+            <label class="form-label" for="copyFromMonth">Salin Dari Bulan</label>
+            <input id="copyFromMonth" type="month" class="form-input" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="copyToMonth">Ke Bulan Sasaran</label>
+            <input id="copyToMonth" type="month" class="form-input" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Pilih Kategori Untuk Disalin</label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
+              <input id="chkCopyFixed" type="checkbox" checked style="accent-color:#10b981;" /> Tetap (Fixed)
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
+              <input id="chkCopyDebt" type="checkbox" checked style="accent-color:#10b981;" /> Hutang (Debt)
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
+              <input id="chkCopySavings" type="checkbox" checked style="accent-color:#10b981;" /> Simpanan (Savings)
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
+              <input id="chkCopyVariable" type="checkbox" style="accent-color:#10b981;" /> Berubah (Variable)
+            </label>
+          </div>
+        </div>
+
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; margin-bottom:16px; color:var(--text-secondary);">
+          <input id="chkCopyIncome" type="checkbox" checked style="accent-color:#10b981;" />
+          Salin sekali Gaji Bersih jika bulan sasaran masih kosong
+        </label>
+
+        <button type="submit" class="btn btn-primary btn-full">Salin Sekarang</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+     * KIRAKIRA PWA — CORE STATE, STORAGE, SECURITY, ANALYTICS & GSHEET SYNC
+     * ========================================================================= */
+    const STORAGE_DB_KEY = 'kirakira_db_v1';
+    const STORAGE_AUTH_KEY = 'kirakira_auth_v1';
+    const STORAGE_CONFIG_KEY = 'kirakira_config_v1';
+    const STORAGE_NOTIF_KEY = 'kirakira_last_notif_date';
+
+    const MONTH_NAMES_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
+    const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+
+    const I18N = {
+      ms: {
+        netBalanceLabel: 'Baki Bersih (Selamat Belanja)',
+        totalIncome: 'Jumlah Pendapatan',
+        totalCommitments: 'Komitmen & Hutang',
+        totalPaid: 'Sudah Dibayar',
+        totalUnpaid: 'Belum Dibayar',
+        editBtn: 'Ubah',
+        dueSoonTitle: 'Perlu Dibayar Segera (≤ 3 Hari)',
+        categoryBreakdown: 'Pecahan Kategori',
+        copyRecurringBtn: 'Salin Komitmen Tetap ke Bulan Baru',
+        smartInsightsTitle: 'Rumusan & Analisis Pintar',
+        navHome: 'Utama',
+        navCommitments: 'Komitmen',
+        navInsights: 'Analisis',
+        navSettings: 'Tetapan',
+        catLabels: { Fixed: 'Tetap', Debt: 'Hutang', Variable: 'Berubah', Savings: 'Simpanan' }
+      },
+      en: {
+        netBalanceLabel: 'Net Balance (Safe to Spend)',
+        totalIncome: 'Total Income',
+        totalCommitments: 'Commitments & Debt',
+        totalPaid: 'Total Paid',
+        totalUnpaid: 'Total Unpaid',
+        editBtn: 'Edit',
+        dueSoonTitle: 'Due Soon & Overdue (≤ 3 Days)',
+        categoryBreakdown: 'Category Breakdown',
+        copyRecurringBtn: 'Copy Fixed Commitments to New Month',
+        smartInsightsTitle: 'Smart Financial Insights',
+        navHome: 'Home',
+        navCommitments: 'Commitments',
+        navInsights: 'Insights',
+        navSettings: 'Settings',
+        catLabels: { Fixed: 'Fixed', Debt: 'Debt', Variable: 'Variable', Savings: 'Savings' }
+      }
+    };
+
+    const CAT_COLORS = {
+      Fixed: '#38bdf8',
+      Debt: '#ef4444',
+      Variable: '#f59e0b',
+      Savings: '#a855f7',
+      Balance: '#10b981'
+    };
+
+    // Runtime State
+    let db = {
+      incomes: [],      // { monthYear, netSalary, sideIncome, notes, updatedAt }
+      commitments: [],  // { id, monthYear, itemName, category, amount, dueDate, status, notes, updatedAt }
+      deletedIds: []
+    };
+
+    let config = {
+      gsheetUrl: '',
+      gsheetSecret: '',
+      lang: 'ms',
+      autoLock: true,
+      pendingSync: false,
+      lastSyncedAt: ''
+    };
+
+    let authState = {
+      pinHash: '',
+      pinSalt: '',
+      pinLength: 4,
+      bioEnabled: false,
+      bioCredId: ''
+    };
+
+    let activeMonth = getCurrentMonthYear();
+    let activeTab = 'home';
+    let activeCategoryFilter = 'ALL';
+    let isUnlocked = false;
+    let isSyncing = false;
+    let autoSyncTimer = null;
+    let hiddenTimestamp = 0;
+
+    // Lock Screen state machine: 'unlock' | 'setup_create' | 'setup_confirm' | 'setup_bio_offer'
+    let lockMode = 'unlock';
+    let pinBuffer = '';
+    let tempSetupPin = '';
+
+    // Chart.js instances
+    let categoryChartInstance = null;
+    let trendChartInstance = null;
+
+    /* ==================== UTILITIES ==================== */
+    function getCurrentMonthYear() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatRM(value) {
+      const num = Number(value) || 0;
+      const absFormatted = Math.abs(num).toLocaleString('en-MY', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+      return num < 0 ? `-RM ${absFormatted}` : `RM ${absFormatted}`;
+    }
+
+    function formatMonthDisplay(ym) {
+      if (!ym || !ym.includes('-')) return ym;
+      const [y, m] = ym.split('-').map(Number);
+      const names = config.lang === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_MS;
+      return `${names[(m - 1) % 12]} ${y}`;
+    }
+
+    function getPrevMonthYear(ym, offset = -1) {
+      const [y, m] = ym.split('-').map(Number);
+      const d = new Date(y, m - 1 + offset, 1);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function daysUntilDate(dueDateStr) {
+      if (!dueDateStr) return 999;
+      const todayStr = getTodayISO();
+      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [dy, dm, dd] = dueDateStr.split('-').map(Number);
+      const t0 = new Date(ty, tm - 1, td).getTime();
+      const t1 = new Date(dy, dm - 1, dd).getTime();
+      return Math.round((t1 - t0) / 86400000);
+    }
+
+    function generateId() {
+      if (window.crypto && crypto.randomUUID) return 'kk_' + crypto.randomUUID().slice(0, 12);
+      return 'kk_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => el.classList.add('hidden'), 3100);
+    }
+
+    /* ==================== LOCAL STORAGE PERSISTENCE ==================== */
+    function loadFromLocalStorage() {
+      try {
+        const rawDb = localStorage.getItem(STORAGE_DB_KEY);
+        if (rawDb) {
+          const parsed = JSON.parse(rawDb);
+          db.incomes = Array.isArray(parsed.incomes) ? parsed.incomes : [];
+          db.commitments = Array.isArray(parsed.commitments) ? parsed.commitments : [];
+          db.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
+        }
+      } catch (e) {
+        console.error('Gagal baca DB localStorage:', e);
+      }
+
+      try {
+        const rawCfg = localStorage.getItem(STORAGE_CONFIG_KEY);
+        if (rawCfg) Object.assign(config, JSON.parse(rawCfg));
+      } catch (_) {}
+
+      try {
+        const rawAuth = localStorage.getItem(STORAGE_AUTH_KEY);
+        if (rawAuth) Object.assign(authState, JSON.parse(rawAuth));
+      } catch (_) {}
+    }
+
+    function saveDbLocal(markDirty = true) {
+      if (markDirty) config.pendingSync = true;
+      localStorage.setItem(STORAGE_DB_KEY, JSON.stringify(db));
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config));
+      updateSyncIndicator();
+
+      if (markDirty && config.gsheetUrl && navigator.onLine) {
+        clearTimeout(autoSyncTimer);
+        autoSyncTimer = setTimeout(() => {
+          syncWithGSheet(true);
+        }, 1600);
+      }
+    }
+
+    function saveConfigLocal() {
+      localStorage.setItem(STORAGE_CONFIG_KEY, JSON.stringify(config));
+      updateSyncIndicator();
+    }
+
+    function saveAuthLocal() {
+      localStorage.setItem(STORAGE_AUTH_KEY, JSON.stringify(authState));
+    }
+
+    /* ==================== SECURITY: SHA-256 PIN & WEBAUTHN BIOMETRIC ==================== */
+    async function hashPinWithSalt(pin, salt) {
+      const text = `${salt}::kirakira::${pin}`;
+      if (window.crypto && crypto.subtle) {
+        const buf = new TextEncoder().encode(text);
+        const digest = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+      }
+      // Fallback FNV-1a double mix for non-secure HTTP LAN testing
+      let h1 = 0x811c9dc5, h2 = 0x01000193;
+      for (let i = 0; i < text.length; i++) {
+        const c = text.charCodeAt(i);
+        h1 ^= c; h1 = Math.imul(h1, 0x01000193);
+        h2 ^= c * 31; h2 = Math.imul(h2, 0x85ebca6b);
+      }
+      return (h1 >>> 0).toString(16).padStart(8, '0') + (h2 >>> 0).toString(16).padStart(8, '0');
+    }
+
+    function bufferToBase64Url(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let str = '';
+      for (const b of bytes) str += String.fromCharCode(b);
+      return btoa(str).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    }
+
+    function base64UrlToBuffer(base64url) {
+      const padded = base64url.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((base64url.length + 3) % 4);
+      const bin = atob(padded);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+
+    async function isPlatformBiometricSupported() {
+      if (!window.PublicKeyCredential || !navigator.credentials) return false;
+      try {
+        return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+      } catch (_) {
+        return false;
+      }
+    }
+
+    async function registerBiometricCredential() {
+      const supported = await isPlatformBiometricSupported();
+      if (!supported) {
+        showToast('Peranti/pelayar ini tidak menyokong WebAuthn Biometrik (pastikan HTTPS/localhost).');
+        return false;
+      }
+
+      try {
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const userId = crypto.getRandomValues(new Uint8Array(16));
+
+        const credential = await navigator.credentials.create({
+          publicKey: {
+            challenge,
+            rp: { name: 'KiraKira Bajet PWA' },
+            user: {
+              id: userId,
+              name: 'kirakira-user',
+              displayName: 'Pengguna KiraKira'
+            },
+            pubKeyCredParams: [
+              { type: 'public-key', alg: -7 },   // ES256
+              { type: 'public-key', alg: -257 }  // RS256
+            ],
+            authenticatorSelection: {
+              authenticatorAttachment: 'platform',
+              userVerification: 'required',
+              residentKey: 'preferred'
+            },
+            timeout: 60000,
+            attestation: 'none'
+          }
+        });
+
+        if (credential && credential.rawId) {
+          authState.bioCredId = bufferToBase64Url(credential.rawId);
+          authState.bioEnabled = true;
+          saveAuthLocal();
+          showToast('Cap Jari / Face ID berjaya diaktifkan!');
+          renderSettingsSecurity();
+          return true;
+        }
+      } catch (err) {
+        console.warn('WebAuthn register cancelled/failed:', err);
+        showToast('Pendaftaran biometrik dibatalkan atau gagal. Anda boleh guna PIN.');
+      }
+      return false;
+    }
+
+    async function authenticateBiometric() {
+      if (!authState.bioEnabled || !authState.bioCredId || !window.PublicKeyCredential) {
+        return false;
+      }
+      try {
+        setLockMessage('Sahkan Cap Jari / Face ID anda...', '');
+        const challenge = crypto.getRandomValues(new Uint8Array(32));
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge,
+            allowCredentials: [
+              {
+                id: base64UrlToBuffer(authState.bioCredId),
+                type: 'public-key',
+                transports: ['internal']
+              }
+            ],
+            userVerification: 'required',
+            timeout: 60000
+          }
+        });
+
+        if (assertion) {
+          completeUnlock();
+          return true;
+        }
+      } catch (err) {
+        console.warn('WebAuthn unlock failed/cancelled:', err);
+        setLockMessage('Biometrik dibatalkan. Sila masukkan PIN 4–6 digit.', 'err');
+      }
+      return false;
+    }
+
+    async function initLockScreen(autoPromptBio = true) {
+      isUnlocked = false;
+      pinBuffer = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+
+      const bioBtn = document.getElementById('bioUnlockBtn');
+      const bioLabel = document.getElementById('bioBtnLabel');
+
+      if (!authState.pinHash) {
+        lockMode = 'setup_create';
+        document.getElementById('lockSubtitle').textContent = 'Selamat datang! Cipta PIN 4–6 digit untuk melindungi data gaji anda.';
+        setLockMessage('Masukkan PIN baharu (4 hingga 6 digit)', '');
+        bioBtn.classList.add('hidden');
+      } else {
+        lockMode = 'unlock';
+        document.getElementById('lockSubtitle').textContent = 'Masukkan PIN keselamatan atau gunakan Cap Jari / Face ID';
+        setLockMessage('', '');
+
+        if (authState.bioEnabled && authState.bioCredId) {
+          bioLabel.textContent = 'Buka dengan Cap Jari / Face ID';
+          bioBtn.classList.remove('hidden');
+          if (autoPromptBio) {
+            setTimeout(() => authenticateBiometric(), 250);
+          }
+        } else {
+          bioBtn.classList.add('hidden');
+        }
+      }
+      renderPinDots();
+    }
+
+    function setLockMessage(msg, type) {
+      const el = document.getElementById('lockStatusMsg');
+      el.textContent = msg;
+      el.className = 'lock-status-msg' + (type ? ' ' + type : '');
+    }
+
+    function renderPinDots(isError = false) {
+      const wrap = document.getElementById('pinDots');
+      const targetLen = (lockMode === 'unlock' && authState.pinLength) ? authState.pinLength : Math.max(4, pinBuffer.length);
+      let html = '';
+      for (let i = 0; i < Math.min(6, Math.max(4, targetLen)); i++) {
+        const filled = i < pinBuffer.length ? 'filled' : '';
+        const err = isError ? 'error' : '';
+        html += `<span class="pin-dot ${filled} ${err}"></span>`;
+      }
+      wrap.innerHTML = html;
+
+      const submitBtn = document.getElementById('pinSubmitKey');
+      submitBtn.disabled = pinBuffer.length < 4;
+    }
+
+    function pressPinKey(digit) {
+      if (pinBuffer.length >= 6) return;
+      pinBuffer += digit;
+      setLockMessage('', '');
+      renderPinDots();
+
+      // Auto-submit in unlock mode once exact stored PIN length is typed
+      if (lockMode === 'unlock' && authState.pinLength && pinBuffer.length === authState.pinLength) {
+        submitPin();
+      }
+    }
+
+    function backspacePin() {
+      if (!pinBuffer.length) return;
+      pinBuffer = pinBuffer.slice(0, -1);
+      renderPinDots();
+    }
+
+    async function submitPin() {
+      if (pinBuffer.length < 4 || pinBuffer.length > 6) return;
+
+      if (lockMode === 'setup_create') {
+        tempSetupPin = pinBuffer;
+        pinBuffer = '';
+        lockMode = 'setup_confirm';
+        setLockMessage('Sahkan semula PIN anda', 'ok');
+        renderPinDots();
+        return;
+      }
+
+      if (lockMode === 'setup_confirm') {
+        if (pinBuffer !== tempSetupPin) {
+          setLockMessage('PIN tidak sepadan. Cuba cipta semula.', 'err');
+          renderPinDots(true);
+          setTimeout(() => {
+            pinBuffer = '';
+            tempSetupPin = '';
+            lockMode = 'setup_create';
+            renderPinDots();
+          }, 700);
+          return;
+        }
+
+        const saltBytes = window.crypto ? crypto.getRandomValues(new Uint8Array(12)) : [Date.now()];
+        const salt = Array.from(saltBytes).map((b) => b.toString(16)).join('');
+        authState.pinSalt = salt;
+        authState.pinLength = pinBuffer.length;
+        authState.pinHash = await hashPinWithSalt(pinBuffer, salt);
+        saveAuthLocal();
+
+        pinBuffer = '';
+        tempSetupPin = '';
+
+        // Check if device supports platform biometric to offer 1-tap enrollment
+        const bioAvailable = await isPlatformBiometricSupported();
+        if (bioAvailable && !authState.bioEnabled) {
+          lockMode = 'setup_bio_offer';
+          setLockMessage('PIN disimpan! Aktifkan Cap Jari / Face ID atau tekan OK untuk teruskan.', 'ok');
+          const bioBtn = document.getElementById('bioUnlockBtn');
+          document.getElementById('bioBtnLabel').textContent = 'Aktifkan Cap Jari / Face ID Sekarang';
+          bioBtn.classList.remove('hidden');
+          const submitBtn = document.getElementById('pinSubmitKey');
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Mula';
+          submitBtn.onclick = () => {
+            submitBtn.textContent = 'OK';
+            submitBtn.onclick = submitPin;
+            completeUnlock();
+          };
+          return;
+        }
+
+        showToast('PIN keselamatan berjaya ditetapkan!');
+        completeUnlock();
+        return;
+      }
+
+      if (lockMode === 'unlock') {
+        const candidateHash = await hashPinWithSalt(pinBuffer, authState.pinSalt);
+        if (candidateHash === authState.pinHash) {
+          pinBuffer = '';
+          completeUnlock();
+        } else {
+          setLockMessage('PIN salah. Sila cuba lagi.', 'err');
+          renderPinDots(true);
+          setTimeout(() => {
+            pinBuffer = '';
+            renderPinDots();
+          }, 550);
+        }
+      }
+    }
+
+    async function triggerBiometricAction() {
+      if (lockMode === 'setup_bio_offer') {
+        await registerBiometricCredential();
+        const submitBtn = document.getElementById('pinSubmitKey');
+        submitBtn.textContent = 'OK';
+        submitBtn.onclick = submitPin;
+        completeUnlock();
+      } else {
+        await authenticateBiometric();
+      }
+    }
+
+    function completeUnlock() {
+      isUnlocked = true;
+      document.getElementById('lockScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      renderAll();
+      checkAndTriggerDueNotifications(false);
+
+      // Automatic background sync when unlocked and online
+      if (config.gsheetUrl && navigator.onLine) {
+        syncWithGSheet(true);
+      }
+    }
+
+    function lockAppNow() {
+      initLockScreen(false);
+    }
+
+    function startPinReset() {
+      isUnlocked = false;
+      pinBuffer = '';
+      tempSetupPin = '';
+      authState.pinHash = '';
+      document.getElementById('appShell').classList.add('hidden');
+      document.getElementById('lockScreen').classList.remove('hidden');
+      lockMode = 'setup_create';
+      document.getElementById('lockSubtitle').textContent = 'Tetapkan PIN 4–6 digit baharu anda';
+      document.getElementById('bioUnlockBtn').classList.add('hidden');
+      setLockMessage('Masukkan PIN baharu (4 hingga 6 digit)', '');
+      renderPinDots();
+    }
+
+    async function toggleBiometricSetting() {
+      if (authState.bioEnabled) {
+        authState.bioEnabled = false;
+        authState.bioCredId = '';
+        saveAuthLocal();
+        renderSettingsSecurity();
+        showToast('Log masuk biometrik dinyahaktifkan.');
+      } else {
+        await registerBiometricCredential();
+      }
+    }
+
+    function toggleAutoLock(checked) {
+      config.autoLock = checked;
+      saveConfigLocal();
+    }
+
+    /* ==================== GOOGLE SHEETS SYNC (APPS SCRIPT) ==================== */
+    function updateSyncIndicator() {
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncText');
+      const info = document.getElementById('lastSyncInfo');
+
+      dot.className = 'sync-dot';
+      if (isSyncing) {
+        dot.classList.add('syncing');
+        txt.textContent = 'Sync...';
+        return;
+      }
+
+      if (!navigator.onLine) {
+        dot.classList.add('offline');
+        txt.textContent = 'Offline';
+      } else if (!config.gsheetUrl) {
+        txt.textContent = 'Set GSheet';
+      } else if (config.pendingSync) {
+        dot.classList.add('pending');
+        txt.textContent = 'Sync GSheet';
+      } else {
+        dot.classList.add('synced');
+        txt.textContent = 'Disegerak';
+      }
+
+      if (info) {
+        if (!config.gsheetUrl) {
+          info.textContent = 'Status: Simpanan lokal aktif. Masukkan URL Apps Script untuk sync ke Google Sheets.';
+        } else {
+          const last = config.lastSyncedAt ? new Date(config.lastSyncedAt).toLocaleString('ms-MY') : 'Belum pernah';
+          info.textContent = `Sync terakhir: ${last}${config.pendingSync ? ' (Ada perubahan belum disegerak)' : ''}`;
+        }
+      }
+    }
+
+    function handleManualSyncClick() {
+      if (!config.gsheetUrl) {
+        switchTab('settings');
+        showToast('Masukkan URL Google Apps Script di Tetapan dahulu.');
+        document.getElementById('gsheetUrlInput').focus();
+        return;
+      }
+      syncWithGSheet(false);
+    }
+
+    async function saveAndSyncGSheet() {
+      const url = document.getElementById('gsheetUrlInput').value.trim();
+      const secret = document.getElementById('gsheetSecretInput').value.trim();
+      if (!url) {
+        showToast('Sila masukkan URL Web App Google Apps Script (.../exec).');
+        return;
+      }
+      config.gsheetUrl = url;
+      config.gsheetSecret = secret;
+      saveConfigLocal();
+      await syncWithGSheet(false);
+    }
+
+    async function syncWithGSheet(silent = false) {
+      if (!config.gsheetUrl || isSyncing) return;
+      if (!navigator.onLine) {
+        if (!silent) showToast('Tiada sambungan internet. Data disimpan secara offline.');
+        updateSyncIndicator();
+        return;
+      }
+
+      isSyncing = true;
+      updateSyncIndicator();
+
+      try {
+        const res = await fetch(config.gsheetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'sync',
+            secret: config.gsheetSecret || '',
+            incomes: db.incomes,
+            commitments: db.commitments,
+            deletedIds: db.deletedIds
+          })
+        });
+
+        const data = await res.json();
+        if (!data || !data.ok) {
+          throw new Error((data && data.error) || 'Respons GSheet tidak sah');
+        }
+
+        db.incomes = Array.isArray(data.incomes) ? data.incomes : [];
+        db.commitments = Array.isArray(data.commitments) ? data.commitments : [];
+        db.deletedIds = Array.isArray(data.deletedIds) ? data.deletedIds : [];
+        config.pendingSync = false;
+        config.lastSyncedAt = data.serverTime || new Date().toISOString();
+
+        saveDbLocal(false);
+        renderAll();
+        if (!silent) showToast('Berjaya disegerakkan dengan Google Sheets!');
+      } catch (err) {
+        console.error('GSheet Sync Error:', err);
+        if (!silent) showToast('Gagal sync ke GSheet: ' + (err.message || 'Semak URL & akses Anyone'));
+      } finally {
+        isSyncing = false;
+        updateSyncIndicator();
+      }
+    }
+
+    async function pullFromGSheet() {
+      const url = document.getElementById('gsheetUrlInput').value.trim() || config.gsheetUrl;
+      const secret = document.getElementById('gsheetSecretInput').value.trim() || config.gsheetSecret;
+      if (!url) {
+        showToast('Sila masukkan URL Google Apps Script dahulu.');
+        return;
+      }
+      config.gsheetUrl = url;
+      config.gsheetSecret = secret;
+      saveConfigLocal();
+
+      isSyncing = true;
+      updateSyncIndicator();
+      try {
+        const sep = url.includes('?') ? '&' : '?';
+        const fullUrl = `${url}${sep}action=pull&secret=${encodeURIComponent(secret || '')}`;
+        const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal tarik data');
+
+        db.incomes = Array.isArray(data.incomes) ? data.incomes : [];
+        db.commitments = Array.isArray(data.commitments) ? data.commitments : [];
+        db.deletedIds = Array.isArray(data.deletedIds) ? data.deletedIds : [];
+        config.pendingSync = false;
+        config.lastSyncedAt = data.serverTime || new Date().toISOString();
+        saveDbLocal(false);
+        renderAll();
+        showToast('Data berjaya ditarik daripada Google Sheets!');
+      } catch (err) {
+        showToast('Ralat tarik GSheet: ' + err.message);
+      } finally {
+        isSyncing = false;
+        updateSyncIndicator();
+      }
+    }
+
+    async function pushOverwriteGSheet() {
+      const url = document.getElementById('gsheetUrlInput').value.trim() || config.gsheetUrl;
+      if (!url) {
+        showToast('Sila masukkan URL Google Apps Script dahulu.');
+        return;
+      }
+      if (!confirm('Tulis ganti semua rekod dalam Google Sheets dengan data di telefon ini?')) return;
+
+      config.gsheetUrl = url;
+      config.gsheetSecret = document.getElementById('gsheetSecretInput').value.trim();
+      saveConfigLocal();
+
+      isSyncing = true;
+      updateSyncIndicator();
+      try {
+        const res = await fetch(config.gsheetUrl, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'overwrite',
+            secret: config.gsheetSecret || '',
+            incomes: db.incomes,
+            commitments: db.commitments,
+            deletedIds: db.deletedIds
+          })
+        });
+        const data = await res.json();
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal tulis ganti');
+        config.pendingSync = false;
+        config.lastSyncedAt = new Date().toISOString();
+        saveDbLocal(false);
+        showToast('Google Sheets berjaya dikemas kini sepenuhnya!');
+      } catch (err) {
+        showToast('Ralat tulis ganti: ' + err.message);
+      } finally {
+        isSyncing = false;
+        updateSyncIndicator();
+      }
+    }
+
+    /* ==================== DATA CRUD: INCOME & COMMITMENTS ==================== */
+    function getMonthIncome(ym) {
+      return db.incomes.find((i) => i.monthYear === ym) || {
+        monthYear: ym,
+        netSalary: 0,
+        sideIncome: 0,
+        notes: ''
+      };
+    }
+
+    function getMonthCommitments(ym) {
+      return db.commitments
+        .filter((c) => c.monthYear === ym)
+        .sort((a, b) => {
+          if (a.status !== b.status) return a.status === 'Unpaid' ? -1 : 1;
+          return String(a.dueDate || '').localeCompare(String(b.dueDate || ''));
+        });
+    }
+
+    function computeMonthMetrics(ym) {
+      const inc = getMonthIncome(ym);
+      const totalIncome = (Number(inc.netSalary) || 0) + (Number(inc.sideIncome) || 0);
+      const items = getMonthCommitments(ym);
+
+      let totalCommitments = 0;
+      let totalPaid = 0;
+      let totalUnpaid = 0;
+      let paidCount = 0;
+      let unpaidCount = 0;
+      const byCategory = { Fixed: 0, Debt: 0, Variable: 0, Savings: 0 };
+
+      for (const item of items) {
+        const amt = Number(item.amount) || 0;
+        totalCommitments += amt;
+        if (item.status === 'Paid') {
+          totalPaid += amt;
+          paidCount++;
+        } else {
+          totalUnpaid += amt;
+          unpaidCount++;
+        }
+        if (byCategory[item.category] !== undefined) {
+          byCategory[item.category] += amt;
+        } else {
+          byCategory.Fixed += amt;
+        }
+      }
+
+      const netBalance = totalIncome - totalCommitments;
+      const dsr = totalIncome > 0 ? (byCategory.Debt / totalIncome) * 100 : 0;
+      const usedPct = totalIncome > 0 ? (totalCommitments / totalIncome) * 100 : (totalCommitments > 0 ? 100 : 0);
+
+      return {
+        inc,
+        items,
+        totalIncome,
+        totalCommitments,
+        totalPaid,
+        totalUnpaid,
+        paidCount,
+        unpaidCount,
+        netBalance,
+        byCategory,
+        dsr,
+        usedPct
+      };
+    }
+
+    function openIncomeModal() {
+      const inc = getMonthIncome(activeMonth);
+      document.getElementById('incomeModalMonth').textContent = formatMonthDisplay(activeMonth);
+      document.getElementById('netSalaryInput').value = inc.netSalary ? inc.netSalary : '';
+      document.getElementById('sideIncomeInput').value = inc.sideIncome ? inc.sideIncome : '';
+      document.getElementById('incomeNotesInput').value = inc.notes || '';
+      document.getElementById('incomeModal').classList.remove('hidden');
+    }
+
+    function copyPreviousMonthSalary() {
+      const prevYm = getPrevMonthYear(activeMonth, -1);
+      const prevInc = db.incomes.find((i) => i.monthYear === prevYm);
+      if (!prevInc || (!prevInc.netSalary && !prevInc.sideIncome)) {
+        showToast(`Tiada rekod gaji ditemui pada ${formatMonthDisplay(prevYm)}.`);
+        return;
+      }
+      document.getElementById('netSalaryInput').value = prevInc.netSalary || 0;
+      document.getElementById('sideIncomeInput').value = prevInc.sideIncome || 0;
+      document.getElementById('incomeNotesInput').value = prevInc.notes || '';
+      showToast(`Gaji ${formatMonthDisplay(prevYm)} disalin!`);
+    }
+
+    function saveIncomeForm(e) {
+      e.preventDefault();
+      const netSalary = parseFloat(document.getElementById('netSalaryInput').value) || 0;
+      const sideIncome = parseFloat(document.getElementById('sideIncomeInput').value) || 0;
+      const notes = document.getElementById('incomeNotesInput').value.trim();
+      const now = new Date().toISOString();
+
+      const idx = db.incomes.findIndex((i) => i.monthYear === activeMonth);
+      const record = { monthYear: activeMonth, netSalary, sideIncome, notes, updatedAt: now };
+      if (idx >= 0) db.incomes[idx] = record;
+      else db.incomes.push(record);
+
+      saveDbLocal(true);
+      closeModal('incomeModal');
+      renderAll();
+      showToast('Pendapatan bulanan disimpan!');
+    }
+
+    function openCommitmentModal(editId = null) {
+      const isEdit = Boolean(editId);
+      document.getElementById('commitmentModalTitle').textContent = isEdit
+        ? 'Ubah Komitmen / Hutang'
+        : 'Tambah Komitmen / Hutang';
+      document.getElementById('presetBar').classList.toggle('hidden', isEdit);
+
+      if (isEdit) {
+        const item = db.commitments.find((c) => c.id === editId);
+        if (!item) return;
+        document.getElementById('itemIdInput').value = item.id;
+        document.getElementById('itemNameInput').value = item.itemName;
+        document.getElementById('itemCategoryInput').value = item.category;
+        document.getElementById('itemAmountInput').value = item.amount;
+        document.getElementById('itemDueDateInput').value = item.dueDate || `${item.monthYear}-28`;
+        document.getElementById('itemStatusInput').value = item.status;
+        document.getElementById('itemMonthInput').value = item.monthYear;
+        document.getElementById('itemNotesInput').value = item.notes || '';
+      } else {
+        document.getElementById('itemIdInput').value = '';
+        document.getElementById('itemNameInput').value = '';
+        document.getElementById('itemCategoryInput').value = activeCategoryFilter !== 'ALL' ? activeCategoryFilter : 'Fixed';
+        document.getElementById('itemAmountInput').value = '';
+        const defaultDay = String(Math.min(28, new Date().getDate())).padStart(2, '0');
+        document.getElementById('itemDueDateInput').value = `${activeMonth}-${defaultDay}`;
+        document.getElementById('itemStatusInput').value = 'Unpaid';
+        document.getElementById('itemMonthInput').value = activeMonth;
+        document.getElementById('itemNotesInput').value = '';
+      }
+
+      document.getElementById('commitmentModal').classList.remove('hidden');
+    }
+
+    function applyPreset(name, category, dueDay) {
+      document.getElementById('itemNameInput').value = name;
+      document.getElementById('itemCategoryInput').value = category;
+      const ym = document.getElementById('itemMonthInput').value || activeMonth;
+      const [y, m] = ym.split('-').map(Number);
+      const maxDay = new Date(y, m, 0).getDate();
+      const clampedDay = String(Math.min(dueDay, maxDay)).padStart(2, '0');
+      document.getElementById('itemDueDateInput').value = `${ym}-${clampedDay}`;
+      document.getElementById('itemAmountInput').focus();
+    }
+
+    function saveCommitmentForm(e) {
+      e.preventDefault();
+      const id = document.getElementById('itemIdInput').value || generateId();
+      const itemName = document.getElementById('itemNameInput').value.trim();
+      const category = document.getElementById('itemCategoryInput').value;
+      const amount = parseFloat(document.getElementById('itemAmountInput').value) || 0;
+      const dueDate = document.getElementById('itemDueDateInput').value;
+      const status = document.getElementById('itemStatusInput').value;
+      const monthYear = document.getElementById('itemMonthInput').value || activeMonth;
+      const notes = document.getElementById('itemNotesInput').value.trim();
+      const updatedAt = new Date().toISOString();
+
+      const record = { id, monthYear, itemName, category, amount, dueDate, status, notes, updatedAt };
+      const existingIdx = db.commitments.findIndex((c) => c.id === id);
+      if (existingIdx >= 0) db.commitments[existingIdx] = record;
+      else db.commitments.push(record);
+
+      saveDbLocal(true);
+      closeModal('commitmentModal');
+      renderAll();
+      showToast('Rekod komitmen disimpan!');
+    }
+
+    function togglePaidStatus(id) {
+      const item = db.commitments.find((c) => c.id === id);
+      if (!item) return;
+      item.status = item.status === 'Paid' ? 'Unpaid' : 'Paid';
+      item.updatedAt = new Date().toISOString();
+      saveDbLocal(true);
+      renderAll();
+      showToast(item.status === 'Paid' ? `✅ "${item.itemName}" ditanda Selesai!` : `↩️ "${item.itemName}" ditanda Belum Bayar`);
+    }
+
+    function deleteCommitment(id) {
+      const item = db.commitments.find((c) => c.id === id);
+      if (!item) return;
+      if (!confirm(`Padam komitmen "${item.itemName}" (${formatRM(item.amount)})?`)) return;
+      db.commitments = db.commitments.filter((c) => c.id !== id);
+      if (!db.deletedIds.includes(id)) db.deletedIds.push(id);
+      saveDbLocal(true);
+      renderAll();
+      showToast('Rekod dipadam.');
+    }
+
+    /* ==================== COPY FIXED COMMITMENTS TO NEW MONTH ==================== */
+    function openCopyMonthModal() {
+      const currentItems = getMonthCommitments(activeMonth);
+      if (currentItems.length === 0) {
+        // Viewing an empty new month -> default copy FROM previous month TO activeMonth
+        document.getElementById('copyFromMonth').value = getPrevMonthYear(activeMonth, -1);
+        document.getElementById('copyToMonth').value = activeMonth;
+      } else {
+        // Viewing a populated month -> default copy FROM activeMonth TO next month
+        document.getElementById('copyFromMonth').value = activeMonth;
+        document.getElementById('copyToMonth').value = getPrevMonthYear(activeMonth, 1);
+      }
+      document.getElementById('copyMonthModal').classList.remove('hidden');
+    }
+
+    function shiftDueDateToMonth(dueDateStr, targetYm) {
+      const [ty, tm] = targetYm.split('-').map(Number);
+      const maxDay = new Date(ty, tm, 0).getDate();
+      let day = 28;
+      if (dueDateStr && dueDateStr.split('-').length === 3) {
+        day = parseInt(dueDateStr.split('-')[2], 10) || 28;
+      }
+      return `${targetYm}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+    }
+
+    function executeCopyRecurring(e) {
+      e.preventDefault();
+      const fromYm = document.getElementById('copyFromMonth').value;
+      const toYm = document.getElementById('copyToMonth').value;
+      if (!fromYm || !toYm || fromYm === toYm) {
+        showToast('Sila pilih bulan asal dan bulan sasaran yang berbeza.');
+        return;
+      }
+
+      const allowedCats = new Set();
+      if (document.getElementById('chkCopyFixed').checked) allowedCats.add('Fixed');
+      if (document.getElementById('chkCopyDebt').checked) allowedCats.add('Debt');
+      if (document.getElementById('chkCopySavings').checked) allowedCats.add('Savings');
+      if (document.getElementById('chkCopyVariable').checked) allowedCats.add('Variable');
+
+      const sourceItems = db.commitments.filter((c) => c.monthYear === fromYm && allowedCats.has(c.category));
+      if (!sourceItems.length) {
+        showToast(`Tiada rekod kategori terpilih ditemui dalam ${formatMonthDisplay(fromYm)}.`);
+        return;
+      }
+
+      const existingTargetNames = new Set(
+        db.commitments
+          .filter((c) => c.monthYear === toYm)
+          .map((c) => `${c.itemName.toLowerCase()}::${c.category}`)
+      );
+
+      const now = new Date().toISOString();
+      let copiedCount = 0;
+
+      for (const src of sourceItems) {
+        const sig = `${src.itemName.toLowerCase()}::${src.category}`;
+        if (existingTargetNames.has(sig)) continue;
+
+        db.commitments.push({
+          id: generateId(),
+          monthYear: toYm,
+          itemName: src.itemName,
+          category: src.category,
+          amount: src.amount,
+          dueDate: shiftDueDateToMonth(src.dueDate, toYm),
+          status: 'Unpaid',
+          notes: src.notes || '',
+          updatedAt: now
+        });
+        copiedCount++;
+      }
+
+      // Optionally copy salary if target month has no salary yet
+      if (document.getElementById('chkCopyIncome').checked) {
+        const srcInc = db.incomes.find((i) => i.monthYear === fromYm);
+        const dstInc = db.incomes.find((i) => i.monthYear === toYm);
+        if (srcInc && (!dstInc || (!dstInc.netSalary && !dstInc.sideIncome))) {
+          const newInc = {
+            monthYear: toYm,
+            netSalary: srcInc.netSalary,
+            sideIncome: srcInc.sideIncome,
+            notes: srcInc.notes || '',
+            updatedAt: now
+          };
+          if (dstInc) Object.assign(dstInc, newInc);
+          else db.incomes.push(newInc);
+        }
+      }
+
+      closeModal('copyMonthModal');
+      setMonthYear(toYm);
+      saveDbLocal(true);
+      showToast(`${copiedCount} komitmen berjaya disalin ke ${formatMonthDisplay(toYm)}!`);
+    }
+
+    /* ==================== REMINDERS: .ICS CALENDAR & WEB NOTIFICATIONS ==================== */
+    function downloadICS(id) {
+      const item = db.commitments.find((c) => c.id === id);
+      if (!item) return;
+
+      const due = (item.dueDate || `${item.monthYear}-28`).replace(/-/g, '');
+      const [y, m, d] = (item.dueDate || `${item.monthYear}-28`).split('-').map(Number);
+      const nextDateObj = new Date(y, m - 1, d + 1);
+      const dtEnd = `${nextDateObj.getFullYear()}${String(nextDateObj.getMonth() + 1).padStart(2, '0')}${String(nextDateObj.getDate()).padStart(2, '0')}`;
+      const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      const catLabel = I18N[config.lang].catLabels[item.category] || item.category;
+      const isRecurring = item.category === 'Fixed' || item.category === 'Debt' || item.category === 'Savings';
+
+      const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//KiraKira PWA//Bajet & Komitmen//MS',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+        'BEGIN:VEVENT',
+        `UID:${item.id}@kirakira.pwa`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${due}`,
+        `DTEND;VALUE=DATE:${dtEnd}`,
+        `SUMMARY:💳 Bayar ${item.itemName} (${formatRM(item.amount)})`,
+        `DESCRIPTION:Komitmen KiraKira - Kategori: ${catLabel}\\nJumlah: ${formatRM(item.amount)}${item.notes ? '\\nNota: ' + item.notes : ''}`,
+        ...(isRecurring ? ['RRULE:FREQ=MONTHLY'] : []),
+        'BEGIN:VALARM',
+        'TRIGGER:-P1D',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Peringatan Esok: ${item.itemName} (${formatRM(item.amount)})`,
+        'END:VALARM',
+        'BEGIN:VALARM',
+        'TRIGGER:PT9H',
+        'ACTION:DISPLAY',
+        `DESCRIPTION:Hari Ini Perlu Dibayar: ${item.itemName} (${formatRM(item.amount)})`,
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR'
+      ];
+
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kirakira-${item.itemName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}.ics`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('Fail kalendar (.ics) dimuat turun!');
+    }
+
+    function getUrgentUnpaidItems(ym = activeMonth) {
+      return db.commitments
+        .filter((c) => c.monthYear === ym && c.status === 'Unpaid' && c.dueDate)
+        .map((c) => ({ ...c, daysLeft: daysUntilDate(c.dueDate) }))
+        .filter((c) => c.daysLeft <= 3)
+        .sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    async function requestNotificationAccess() {
+      if (!('Notification' in window)) {
+        showToast('Pelayar ini tidak menyokong Web Notifications.');
+        return;
+      }
+      const perm = await Notification.requestPermission();
+      renderNotificationStatus();
+      if (perm === 'granted') {
+        showToast('Notifikasi peringatan diaktifkan!');
+        checkAndTriggerDueNotifications(true);
+      } else {
+        showToast('Kebenaran notifikasi tidak diberikan.');
+      }
+    }
+
+    async function testOrEnableNotification() {
+      if (!('Notification' in window)) {
+        showToast('Web Notifications tidak disokong pada peranti ini.');
+        return;
+      }
+      if (Notification.permission !== 'granted') {
+        await requestNotificationAccess();
+        return;
+      }
+      await checkAndTriggerDueNotifications(true);
+    }
+
+    async function checkAndTriggerDueNotifications(force = false) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+      const today = getTodayISO();
+      if (!force && localStorage.getItem(STORAGE_NOTIF_KEY) === today) return;
+
+      const currentYm = getCurrentMonthYear();
+      const urgent = getUrgentUnpaidItems(currentYm);
+
+      if (urgent.length === 0) {
+        if (force) {
+          sendLocalNotification('KiraKira — Tiada Bil Tertunggak 🎉', 'Semua komitmen 3 hari terdekat anda telah selesai!');
+          showToast('Notifikasi ujian dihantar!');
+        }
+        return;
+      }
+
+      const totalUrgentRM = urgent.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
+      const topNames = urgent.slice(0, 2).map((i) => i.itemName).join(', ');
+      const title = `⏰ ${urgent.length} Komitmen Perlu Dibayar (${formatRM(totalUrgentRM)})`;
+      const body = `${topNames}${urgent.length > 2 ? ` dan ${urgent.length - 2} lagi` : ''} hampir tamat tempoh atau tertunggak.`;
+
+      await sendLocalNotification(title, body);
+      localStorage.setItem(STORAGE_NOTIF_KEY, today);
+      if (force) showToast('Notifikasi peringatan dihantar!');
+    }
+
+    async function sendLocalNotification(title, body) {
+      try {
+        if ('serviceWorker' in navigator) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          if (reg && reg.showNotification) {
+            await reg.showNotification(title, {
+              body,
+              tag: 'kirakira-due-reminder',
+              renotify: true
+            });
+            return;
+          }
+        }
+        new Notification(title, { body, tag: 'kirakira-due-reminder' });
+      } catch (e) {
+        console.warn('Notification error:', e);
+      }
+    }
+
+    /* ==================== RENDERING UI & CHARTS ==================== */
+    function setMonthYear(ym) {
+      if (!ym) return;
+      activeMonth = ym;
+      renderAll();
+    }
+
+    function shiftMonth(delta) {
+      activeMonth = getPrevMonthYear(activeMonth, delta);
+      renderAll();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      ['home', 'commitments', 'insights', 'settings'].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-item').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+
+      if (tab === 'insights') renderInsightsTab();
+      if (tab === 'settings') renderSettingsTab();
+    }
+
+    function setCategoryFilter(cat) {
+      activeCategoryFilter = cat;
+      document.querySelectorAll('#categoryFilterBar .chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.cat === cat);
+      });
+      renderCommitmentsTab();
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function applyLanguageLabels() {
+      const dict = I18N[config.lang] || I18N.ms;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) el.textContent = dict[key];
+      });
+      document.getElementById('langSelect').value = config.lang;
+    }
+
+    function changeLanguage(lang) {
+      config.lang = lang === 'en' ? 'en' : 'ms';
+      saveConfigLocal();
+      renderAll();
+    }
+
+    function renderAll() {
+      if (!isUnlocked) return;
+      applyLanguageLabels();
+      document.getElementById('activeMonthLabel').textContent = formatMonthDisplay(activeMonth);
+      document.getElementById('monthPickerInput').value = activeMonth;
+      updateSyncIndicator();
+
+      renderHomeTab();
+      renderCommitmentsTab();
+      if (activeTab === 'insights') renderInsightsTab();
+      if (activeTab === 'settings') renderSettingsTab();
+    }
+
+    function renderDueBadge(item) {
+      if (item.status === 'Paid') {
+        return `<span class="badge badge-paid">✓ Selesai</span>`;
+      }
+      if (!item.dueDate) return `<span class="badge badge-unpaid">Belum Bayar</span>`;
+      const days = daysUntilDate(item.dueDate);
+      if (days < 0) return `<span class="badge badge-overdue">⚠️ Tertunggak ${Math.abs(days)} hari</span>`;
+      if (days === 0) return `<span class="badge badge-overdue">🔥 Hari Ini!</span>`;
+      if (days === 1) return `<span class="badge badge-soon">⏰ Esok</span>`;
+      if (days <= 3) return `<span class="badge badge-soon">⏰ ${days} hari lagi</span>`;
+      return `<span class="badge badge-unpaid">${days} hari lagi</span>`;
+    }
+
+    function buildCommitmentCardHTML(item, compact = false) {
+      const catLabel = I18N[config.lang].catLabels[item.category] || item.category;
+      const days = item.dueDate ? daysUntilDate(item.dueDate) : 999;
+      let stateClass = '';
+      if (item.status === 'Paid') stateClass = 'paid';
+      else if (days < 0) stateClass = 'overdue';
+      else if (days <= 3) stateClass = 'duesoon';
+
+      return `
+        <div class="item-card ${stateClass}">
+          <div class="item-top">
+            <div class="item-left">
+              <button type="button" class="check-circle ${item.status === 'Paid' ? 'checked' : ''}" onclick="togglePaidStatus('${escapeHtml(item.id)}')" aria-label="Tukar Status Bayaran">
+                ${item.status === 'Paid' ? '✓' : ''}
+              </button>
+              <div>
+                <div class="item-title">${escapeHtml(item.itemName)}</div>
+                <div class="item-badges">
+                  <span class="badge cat-${escapeHtml(item.category)}">${escapeHtml(catLabel)}</span>
+                  ${renderDueBadge(item)}
+                </div>
+              </div>
+            </div>
+            <div class="item-amount-col">
+              <div class="item-amount">${formatRM(item.amount)}</div>
+              <div class="item-due">${item.dueDate ? escapeHtml(item.dueDate) : '-'}</div>
+            </div>
+          </div>
+          ${(!compact && item.notes) ? `<div class="item-notes">📝 ${escapeHtml(item.notes)}</div>` : ''}
+          <div class="item-actions">
+            <button type="button" class="mini-btn pay" onclick="togglePaidStatus('${escapeHtml(item.id)}')">
+              ${item.status === 'Paid' ? '↩️ Batal Bayar' : '✓ Tandakan Selesai'}
+            </button>
+            <button type="button" class="mini-btn cal" onclick="downloadICS('${escapeHtml(item.id)}')" title="Tambah ke Kalendar">
+              📅 .ics
+            </button>
+            ${!compact ? `
+              <button type="button" class="mini-btn" onclick="openCommitmentModal('${escapeHtml(item.id)}')">✏️</button>
+              <button type="button" class="mini-btn del" onclick="deleteCommitment('${escapeHtml(item.id)}')">🗑️</button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCategoryProgressBars(containerId, metrics) {
+      const container = document.getElementById(containerId);
+      const dict = I18N[config.lang].catLabels;
+      const cats = ['Fixed', 'Debt', 'Variable', 'Savings'];
+
+      if (metrics.totalCommitments === 0) {
+        container.innerHTML = `<div class="empty-state" style="padding:10px 0;">Tiada data komitmen untuk bulan ini.</div>`;
+        return;
+      }
+
+      const denom = metrics.totalIncome > 0 ? metrics.totalIncome : metrics.totalCommitments;
+      container.innerHTML = cats.map((cat) => {
+        const val = metrics.byCategory[cat] || 0;
+        const pct = Math.min(100, (val / denom) * 100);
+        const pctText = denom > 0 ? ((val / denom) * 100).toFixed(1) : '0.0';
+        return `
+          <div class="cat-bar-item">
+            <div class="cat-bar-top">
+              <span>${dict[cat]}</span>
+              <span>${formatRM(val)} <span style="color:var(--text-muted); font-weight:500;">(${pctText}%)</span></span>
+            </div>
+            <div class="cat-bar-track">
+              <div class="cat-bar-fill" style="width:${pct}%; background:${CAT_COLORS[cat]};"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHomeTab() {
+      const m = computeMonthMetrics(activeMonth);
+
+      // Hero Card
+      const heroCard = document.getElementById('heroCard');
+      const heroBadge = document.getElementById('heroHealthBadge');
+      document.getElementById('heroNetBalance').textContent = formatRM(m.netBalance);
+
+      heroCard.classList.remove('warn', 'danger');
+      if (m.totalIncome === 0 && m.totalCommitments === 0) {
+        heroBadge.textContent = 'Tetapkan Gaji';
+      } else if (m.netBalance < 0) {
+        heroCard.classList.add('danger');
+        heroBadge.textContent = 'Defisit!';
+      } else if (m.totalIncome > 0 && (m.netBalance / m.totalIncome) < 0.15) {
+        heroCard.classList.add('warn');
+        heroBadge.textContent = 'Baki Nipis';
+      } else {
+        heroBadge.textContent = 'Selamat Belanja';
+      }
+
+      const meterWidth = Math.min(100, Math.max(0, m.usedPct));
+      document.getElementById('heroMeterFill').style.width = `${meterWidth}%`;
+      document.getElementById('heroUsedPct').textContent = m.totalIncome > 0
+        ? `${m.usedPct.toFixed(1)}% daripada gaji digunakan`
+        : 'Tetapkan gaji untuk kiraan %';
+
+      // Safe daily spend calculation
+      const [ay, am] = activeMonth.split('-').map(Number);
+      const now = new Date();
+      const daysInMonth = new Date(ay, am, 0).getDate();
+      const isCurrentMonth = activeMonth === getCurrentMonthYear();
+      const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
+      const dailySafe = m.netBalance > 0 ? m.netBalance / remainingDays : 0;
+      document.getElementById('heroDailySafe').textContent = `${formatRM(dailySafe)} / hari`;
+
+      // 4 Summary Cards
+      document.getElementById('cardTotalIncome').textContent = formatRM(m.totalIncome);
+      document.getElementById('cardIncomeSub').textContent = `Gaji: ${formatRM(m.inc.netSalary)} + ${formatRM(m.inc.sideIncome)}`;
+      document.getElementById('cardTotalCommitments').textContent = formatRM(m.totalCommitments);
+      document.getElementById('cardCommitmentsCount').textContent = `${m.items.length} rekod bulan ini`;
+      document.getElementById('cardTotalPaid').textContent = formatRM(m.totalPaid);
+      document.getElementById('cardPaidCount').textContent = `${m.paidCount} selesai`;
+      document.getElementById('cardTotalUnpaid').textContent = formatRM(m.totalUnpaid);
+      document.getElementById('cardUnpaidCount').textContent = `${m.unpaidCount} belum selesai`;
+
+      // Notification Permission Banner
+      const notifBanner = document.getElementById('notifBanner');
+      if ('Notification' in window && Notification.permission === 'default') {
+        notifBanner.classList.remove('hidden');
+      } else {
+        notifBanner.classList.add('hidden');
+      }
+
+      // Due Soon / Overdue List
+      const urgent = getUrgentUnpaidItems(activeMonth);
+      const countEl = document.getElementById('dueSoonCount');
+      countEl.textContent = urgent.length;
+      countEl.classList.toggle('urgent', urgent.length > 0);
+
+      const dueList = document.getElementById('dueSoonList');
+      if (urgent.length === 0) {
+        dueList.innerHTML = `
+          <div class="empty-state" style="padding: 12px 6px;">
+            <span>✨ Tiada komitmen tertunggak atau perlu dibayar dalam 3 hari terdekat.</span>
+          </div>
+        `;
+      } else {
+        dueList.innerHTML = urgent.map((item) => buildCommitmentCardHTML(item, true)).join('');
+      }
+
+      renderCategoryProgressBars('homeCategoryBars', m);
+    }
+
+    function renderCommitmentsTab() {
+      const query = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('statusFilterSelect').value;
+
+      const filtered = getMonthCommitments(activeMonth).filter((item) => {
+        if (activeCategoryFilter !== 'ALL' && item.category !== activeCategoryFilter) return false;
+        if (statusFilter !== 'ALL' && item.status !== statusFilter) return false;
+        if (query && !item.itemName.toLowerCase().includes(query) && !(item.notes || '').toLowerCase().includes(query)) return false;
+        return true;
+      });
+
+      const container = document.getElementById('commitmentsContainer');
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="section-card empty-state">
+            <div style="font-size:1.8rem;">📭</div>
+            <div>Tiada rekod komitmen ditemui untuk <strong>${formatMonthDisplay(activeMonth)}</strong>.</div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+              <button type="button" class="btn btn-primary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCommitmentModal()">+ Tambah Komitmen</button>
+              <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCopyMonthModal()">📋 Salin Bulan Lepas</button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map((item) => buildCommitmentCardHTML(item, false)).join('');
+    }
+
+    function renderInsightsTab() {
+      const m = computeMonthMetrics(activeMonth);
+      const prevYm = getPrevMonthYear(activeMonth, -1);
+      const prevM = computeMonthMetrics(prevYm);
+      const dict = I18N[config.lang].catLabels;
+
+      // DSR Badge
+      const dsrBadge = document.getElementById('dsrBadge');
+      dsrBadge.textContent = `DSR ${m.dsr.toFixed(1)}%`;
+      dsrBadge.classList.toggle('urgent', m.dsr > 40);
+
+      // Build Smart Automated Insights
+      const insights = [];
+
+      // 1. Debt Service Ratio (DSR)
+      if (m.totalIncome > 0) {
+        if (m.dsr === 0) {
+          insights.push({
+            level: 'good',
+            title: 'Bebas Hutang Bulan Ini (DSR 0%)',
+            desc: 'Tiada komitmen di bawah kategori Hutang direkodkan. Kedudukan aliran tunai sangat kukuh.'
+          });
+        } else if (m.dsr <= 30) {
+          insights.push({
+            level: 'good',
+            title: `Nisbah Khidmat Hutang Sihat (${m.dsr.toFixed(1)}%)`,
+            desc: `${formatRM(m.byCategory.Debt)} daripada pendapatan anda digunakan untuk membayar hutang — berada di bawah paras selamat 30%.`
+          });
+        } else if (m.dsr <= 40) {
+          insights.push({
+            level: 'warn',
+            title: `DSR Sederhana (${m.dsr.toFixed(1)}%)`,
+            desc: `Bayaran hutang berjumlah ${formatRM(m.byCategory.Debt)}. Elakkan menambah pinjaman peribadi atau ansuran baharu.`
+          });
+        } else {
+          insights.push({
+            level: 'bad',
+            title: `Amaran DSR Tinggi (${m.dsr.toFixed(1)}%)`,
+            desc: `Lebih 40% gaji (${formatRM(m.byCategory.Debt)}) pergi kepada bayaran hutang. Utamakan penyelesaian hutang faedah tinggi (seperti Kad Kredit).`
+          });
+        }
+      } else {
+        insights.push({
+          level: 'warn',
+          title: 'Gaji Bulanan Belum Ditetapkan',
+          desc: 'Masukkan Gaji Bersih anda pada kad Jumlah Pendapatan untuk mengira DSR dan Baki Selamat Belanja.'
+        });
+      }
+
+      // 2. Balance Warning / Savings Rate
+      if (m.totalIncome > 0) {
+        if (m.netBalance < 0) {
+          insights.push({
+            level: 'bad',
+            title: `Amaran Defisit Bajet (${formatRM(m.netBalance)})`,
+            desc: `Jumlah komitmen melebihi pendapatan sebanyak ${formatRM(Math.abs(m.netBalance))}. Semak semula perbelanjaan berubah untuk bulan ini.`
+          });
+        } else if (m.netBalance / m.totalIncome < 0.1) {
+          insights.push({
+            level: 'warn',
+            title: 'Baki Bersih Rendah (< 10% Gaji)',
+            desc: `Hanya tinggal ${formatRM(m.netBalance)} selepas komitmen. Berhati-hati dengan perbelanjaan luar jangka.`
+          });
+        } else {
+          const savPct = ((m.byCategory.Savings / m.totalIncome) * 100).toFixed(1);
+          insights.push({
+            level: 'good',
+            title: `Aliran Tunai Positif (${formatRM(m.netBalance)} Selamat Belanja)`,
+            desc: `Kadar simpanan semasa ialah ${savPct}% (${formatRM(m.byCategory.Savings)}). Sasaran ideal kewangan ialah ≥ 10%–20%.`
+          });
+        }
+      }
+
+      // 3. Highest Spending Category & Biggest Item
+      if (m.totalCommitments > 0) {
+        const sortedCats = Object.entries(m.byCategory).sort((a, b) => b[1] - a[1]);
+        const [topCat, topCatAmt] = sortedCats[0];
+        const biggestItem = [...m.items].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0];
+        insights.push({
+          level: 'info',
+          title: `Kategori Tertinggi: ${dict[topCat]} (${formatRM(topCatAmt)})`,
+          desc: biggestItem
+            ? `Komitmen tunggal terbesar ialah "${biggestItem.itemName}" berjumlah ${formatRM(biggestItem.amount)}.`
+            : ''
+        });
+      }
+
+      // 4. Comparison with Previous Month
+      if (prevM.totalCommitments > 0 || m.totalCommitments > 0) {
+        if (prevM.totalCommitments === 0) {
+          insights.push({
+            level: 'info',
+            title: `Perbandingan ${formatMonthDisplay(prevYm)}`,
+            desc: `Tiada rekod pada bulan lepas untuk dibandingkan. Jumlah komitmen bulan ini ialah ${formatRM(m.totalCommitments)}.`
+          });
+        } else {
+          const diff = m.totalCommitments - prevM.totalCommitments;
+          const diffPct = ((Math.abs(diff) / prevM.totalCommitments) * 100).toFixed(1);
+          if (Math.abs(diff) < 0.01) {
+            insights.push({
+              level: 'good',
+              title: `Kekal Stabil Berbanding ${formatMonthDisplay(prevYm)}`,
+              desc: `Jumlah komitmen kekal sama pada ${formatRM(m.totalCommitments)}.`
+            });
+          } else if (diff > 0) {
+            insights.push({
+              level: 'warn',
+              title: `Meningkat +${formatRM(diff)} (+${diffPct}%) vs Bulan Lepas`,
+              desc: `Komitmen bulan lepas (${formatMonthDisplay(prevYm)}) ialah ${formatRM(prevM.totalCommitments)}.`
+            });
+          } else {
+            insights.push({
+              level: 'good',
+              title: `Jimat ${formatRM(Math.abs(diff))} (-${diffPct}%) vs Bulan Lepas`,
+              desc: `Komitmen berkurang berbanding ${formatRM(prevM.totalCommitments)} pada ${formatMonthDisplay(prevYm)}.`
+            });
+          }
+        }
+      }
+
+      document.getElementById('smartInsightsList').innerHTML = insights.map((ins) => `
+        <div class="insight-box ${ins.level}">
+          <div class="insight-heading">${escapeHtml(ins.title)}</div>
+          <div class="insight-desc">${escapeHtml(ins.desc)}</div>
+        </div>
+      `).join('');
+
+      renderCategoryProgressBars('insightsCategoryBars', m);
+      renderCharts(m);
+    }
+
+    function renderCharts(m) {
+      if (typeof Chart === 'undefined') return;
+      const dict = I18N[config.lang].catLabels;
+
+      // 1. Doughnut Chart
+      const catCtx = document.getElementById('categoryChart');
+      if (categoryChartInstance) categoryChartInstance.destroy();
+
+      const labels = [dict.Fixed, dict.Debt, dict.Variable, dict.Savings];
+      const values = [m.byCategory.Fixed, m.byCategory.Debt, m.byCategory.Variable, m.byCategory.Savings];
+      const colors = [CAT_COLORS.Fixed, CAT_COLORS.Debt, CAT_COLORS.Variable, CAT_COLORS.Savings];
+
+      if (m.netBalance > 0) {
+        labels.push('Baki Bersih');
+        values.push(m.netBalance);
+        colors.push(CAT_COLORS.Balance);
+      }
+
+      const hasData = values.some((v) => v > 0);
+      categoryChartInstance = new Chart(catCtx, {
+        type: 'doughnut',
+        data: {
+          labels: hasData ? labels : ['Tiada Data'],
+          datasets: [{
+            data: hasData ? values : [1],
+            backgroundColor: hasData ? colors : ['#1e293b'],
+            borderColor: '#111827',
+            borderWidth: 3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '66%',
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => hasData ? ` ${ctx.label}: ${formatRM(ctx.raw)}` : ' Tiada rekod'
+              }
+            }
+          }
+        }
+      });
+
+      // 2. 6-Month Trend Bar Chart
+      const trendCtx = document.getElementById('trendChart');
+      if (trendChartInstance) trendChartInstance.destroy();
+
+      const months = [];
+      for (let i = -5; i <= 0; i++) months.push(getPrevMonthYear(activeMonth, i));
+
+      const incSeries = months.map((ym) => computeMonthMetrics(ym).totalIncome);
+      const comSeries = months.map((ym) => computeMonthMetrics(ym).totalCommitments);
+      const shortLabels = months.map((ym) => {
+        const [y, mo] = ym.split('-').map(Number);
+        return `${MONTH_NAMES_MS[mo - 1].slice(0, 3)} '${String(y).slice(-2)}`;
+      });
+
+      trendChartInstance = new Chart(trendCtx, {
+        type: 'bar',
+        data: {
+          labels: shortLabels,
+          datasets: [
+            {
+              label: 'Pendapatan',
+              data: incSeries,
+              backgroundColor: 'rgba(56, 189, 248, 0.78)',
+              borderRadius: 6
+            },
+            {
+              label: 'Komitmen & Hutang',
+              data: comSeries,
+              backgroundColor: 'rgba(244, 63, 94, 0.78)',
+              borderRadius: 6
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 11 } }, grid: { display: false } },
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: (v) => 'RM' + v
+              },
+              grid: { color: 'rgba(148, 163, 184, 0.08)' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { color: '#cbd5e1', boxWidth: 11, font: { size: 11 } }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.dataset.label}: ${formatRM(ctx.raw)}`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderSettingsTab() {
+      document.getElementById('gsheetUrlInput').value = config.gsheetUrl || '';
+      document.getElementById('gsheetSecretInput').value = config.gsheetSecret || '';
+      document.getElementById('autoLockToggle').checked = Boolean(config.autoLock);
+      renderSettingsSecurity();
+      renderNotificationStatus();
+      updateSyncIndicator();
+    }
+
+    async function renderSettingsSecurity() {
+      const btn = document.getElementById('bioToggleBtn');
+      const status = document.getElementById('bioSettingStatus');
+      const supported = await isPlatformBiometricSupported();
+
+      if (authState.bioEnabled) {
+        status.textContent = 'Aktif — Cap Jari / Face ID sedia digunakan';
+        btn.textContent = 'Nyahaktif';
+        btn.className = 'mini-btn del';
+      } else if (supported) {
+        status.textContent = 'Peranti disokong — Klik untuk daftar biometrik';
+        btn.textContent = 'Aktifkan';
+        btn.className = 'mini-btn pay';
+      } else {
+        status.textContent = 'Tidak disokong oleh pelayar/peranti ini (Guna PIN)';
+        btn.textContent = 'Cuba Daftar';
+        btn.className = 'mini-btn';
+      }
+    }
+
+    function renderNotificationStatus() {
+      const el = document.getElementById('notifStatusText');
+      if (!('Notification' in window)) {
+        el.textContent = 'Tidak disokong oleh pelayar ini';
+      } else if (Notification.permission === 'granted') {
+        el.textContent = 'Dibenarkan (Aktif)';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = 'Disekat dalam tetapan pelayar';
+      } else {
+        el.textContent = 'Belum diaktifkan';
+      }
+    }
+
+    /* ==================== DEMO DATA & BACKUP EXPORT/IMPORT ==================== */
+    function loadSampleData() {
+      if (db.commitments.length > 0 && !confirm('Tambah contoh data gaji & komitmen pada bulan aktif (' + formatMonthDisplay(activeMonth) + ')?')) {
+        return;
+      }
+      const now = new Date().toISOString();
+      const prevYm = getPrevMonthYear(activeMonth, -1);
+
+      // Current & Previous month sample income
+      const upsertInc = (ym, net, side, notes) => {
+        const idx = db.incomes.findIndex((i) => i.monthYear === ym);
+        const rec = { monthYear: ym, netSalary: net, sideIncome: side, notes, updatedAt: now };
+        if (idx >= 0) db.incomes[idx] = rec; else db.incomes.push(rec);
+      };
+      upsertInc(prevYm, 4800, 350, 'Gaji bersih + freelance');
+      upsertInc(activeMonth, 4800, 450, 'Gaji bersih + elaun OT');
+
+      const todayDay = new Date().getDate();
+      const nearDay = (offset) => {
+        const [y, m] = activeMonth.split('-').map(Number);
+        const maxD = new Date(y, m, 0).getDate();
+        const d = Math.min(maxD, Math.max(1, todayDay + offset));
+        return `${activeMonth}-${String(d).padStart(2, '0')}`;
+      };
+
+      const samples = [
+        { monthYear: prevYm, itemName: 'Sewa Rumah / Kondominium', category: 'Fixed', amount: 1200, dueDate: `${prevYm}-05`, status: 'Paid', notes: 'Auto-transfer Maybank' },
+        { monthYear: prevYm, itemName: 'Ansuran Kereta', category: 'Debt', amount: 680, dueDate: `${prevYm}-28`, status: 'Paid', notes: 'Public Bank Hire Purchase' },
+        { monthYear: prevYm, itemName: 'Kad Kredit Visa', category: 'Debt', amount: 490, dueDate: `${prevYm}-25`, status: 'Paid', notes: 'Bayaran penuh' },
+        { monthYear: prevYm, itemName: 'Simpanan ASB & Tabung Haji', category: 'Savings', amount: 600, dueDate: `${prevYm}-03`, status: 'Paid', notes: 'Potongan bulanan' },
+        { monthYear: prevYm, itemName: 'Belanja Dapur & Minyak', category: 'Variable', amount: 750, dueDate: `${prevYm}-28`, status: 'Paid', notes: '' },
+
+        { monthYear: activeMonth, itemName: 'Sewa Rumah / Kondominium', category: 'Fixed', amount: 1200, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Auto-transfer Maybank' },
+        { monthYear: activeMonth, itemName: 'Simpanan ASB & Tabung Haji', category: 'Savings', amount: 650, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Sasaran kecemasan 6 bulan' },
+        { monthYear: activeMonth, itemName: 'Ansuran Kereta', category: 'Debt', amount: 680, dueDate: nearDay(2), status: 'Unpaid', notes: 'Public Bank - Baki 38 bulan' },
+        { monthYear: activeMonth, itemName: 'Bil Elektrik TNB & Air', category: 'Fixed', amount: 165.50, dueDate: nearDay(1), status: 'Unpaid', notes: 'Akaun TNB myTNB' },
+        { monthYear: activeMonth, itemName: 'Internet Unifi & Telco', category: 'Fixed', amount: 139, dueDate: nearDay(-1), status: 'Unpaid', notes: 'Pakej 300Mbps' },
+        { monthYear: activeMonth, itemName: 'Kad Kredit Visa', category: 'Debt', amount: 420, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Elak caj faedah lewat' },
+        { monthYear: activeMonth, itemName: 'Belanja Harian & Dapur', category: 'Variable', amount: 700, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Bajet barang basah & petrol' }
+      ];
+
+      for (const s of samples) {
+        db.commitments.push({ id: generateId(), ...s, updatedAt: now });
+      }
+
+      saveDbLocal(true);
+      renderAll();
+      switchTab('home');
+      showToast('Data contoh berjaya dimuatkan!');
+    }
+
+    function exportBackupJson() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        app: 'KiraKira',
+        incomes: db.incomes,
+        commitments: db.commitments
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `kirakira-backup-${getTodayISO()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Sandaran JSON dimuat turun!');
+    }
+
+    function importBackupJson(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (!Array.isArray(parsed.incomes) && !Array.isArray(parsed.commitments)) {
+            throw new Error('Format fail tidak sah');
+          }
+          db.incomes = parsed.incomes || [];
+          db.commitments = parsed.commitments || [];
+          saveDbLocal(true);
+          renderAll();
+          showToast('Sandaran JSON berjaya diimport!');
+        } catch (err) {
+          showToast('Gagal import JSON: ' + err.message);
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    /* ==================== LIFECYCLE & PWA SERVICE WORKER ==================== */
+    window.addEventListener('online', () => {
+      updateSyncIndicator();
+      if (isUnlocked && config.gsheetUrl && config.pendingSync) {
+        showToast('Kembali online — menyegerakkan ke Google Sheets...');
+        syncWithGSheet(true);
+      }
+    });
+
+    window.addEventListener('offline', () => {
+      updateSyncIndicator();
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (!config.autoLock || !authState.pinHash) return;
+      if (document.visibilityState === 'hidden') {
+        hiddenTimestamp = Date.now();
+      } else if (document.visibilityState === 'visible' && isUnlocked && hiddenTimestamp > 0) {
+        if (Date.now() - hiddenTimestamp > 60000) {
+          lockAppNow();
+        }
+        hiddenTimestamp = 0;
+      }
+    });
+
+    // Keyboard support on desktop for PIN entry
+    document.addEventListener('keydown', (e) => {
+      if (isUnlocked) return;
+      if (e.key >= '0' && e.key <= '9') pressPinKey(e.key);
+      else if (e.key === 'Backspace') backspacePin();
+      else if (e.key === 'Enter') submitPin();
+    });
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch((err) => {
+          console.warn('Service worker registration skipped:', err);
+        });
+      });
+    }
+
+    // Boot Application
+    loadFromLocalStorage();
+    initLockScreen(true);
+  </script>
+</body>
+</html>
