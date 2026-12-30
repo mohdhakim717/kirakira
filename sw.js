@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kirakira-pwa-v2-en';
+const CACHE_NAME = 'kirakira-pwa-v3-scrollfix';
 const APP_SHELL = [
   './',
   './index.html',

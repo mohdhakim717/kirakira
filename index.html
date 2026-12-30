@@ -53,9 +53,18 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif;
       font-size: 15px;
       line-height: 1.45;
+      min-height: 100vh;
       min-height: 100dvh;
-      overflow-x: hidden;
-      overscroll-behavior-y: none;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    /* Prevent horizontal overflow without turning body into a scroll container */
+    body {
+      overflow-x: clip;
+    }
+
+    body.modal-open {
+      overflow: hidden;
     }
 
     button, input, select, textarea {
@@ -74,8 +83,10 @@
     .app-container {
       max-width: 480px;
       margin: 0 auto;
+      min-height: 100vh;
       min-height: 100dvh;
-      padding-bottom: calc(88px + var(--safe-bottom));
+      padding-bottom: calc(150px + var(--safe-bottom));
+      overflow-x: clip;
       position: relative;
       background: var(--bg-base);
     }
@@ -100,6 +111,10 @@
       position: fixed;
       inset: 0;
       z-index: 9999;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      gap: 20px;
       background: radial-gradient(circle at 50% 15%, rgba(16, 185, 129, 0.12), transparent 55%), var(--bg-base);
       display: flex;
       flex-direction: column;
@@ -868,9 +883,12 @@
       position: relative;
       height: 220px;
       width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      min-width: 0;
+      display: block;
+    }
+
+    .chart-wrap canvas {
+      touch-action: pan-y;
     }
 
     /* Buttons & Inputs */
@@ -1027,8 +1045,12 @@
     .modal-sheet {
       width: 100%;
       max-width: 480px;
+      max-height: 90vh;
       max-height: 90dvh;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-strong);
       border-radius: 22px 22px 0 0;
@@ -2844,7 +2866,19 @@
 
     function closeModal(id) {
       document.getElementById(id).classList.add('hidden');
+      syncModalScrollLock();
     }
+
+    // Lock background page scroll while any bottom-sheet modal is open
+    function syncModalScrollLock() {
+      const anyOpen = document.querySelector('.modal-backdrop:not(.hidden)') !== null;
+      document.body.classList.toggle('modal-open', anyOpen);
+    }
+
+    const modalObserver = new MutationObserver(syncModalScrollLock);
+    document.querySelectorAll('.modal-backdrop').forEach((el) => {
+      modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+    });
 
     function renderAll() {
       if (!isUnlocked) return;
