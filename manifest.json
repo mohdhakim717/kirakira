@@ -1,8 +1,8 @@
 {
-  "name": "KiraKira — Bajet Gaji & Komitmen",
+  "name": "KiraKira — Salary Budget & Commitments",
   "short_name": "KiraKira",
-  "description": "Aplikasi PWA pengurusan gaji bulanan, komitmen tetap, dan penjejak hutang.",
-  "lang": "ms-MY",
+  "description": "Monthly salary budgeting, commitments and debt tracker PWA.",
+  "lang": "en-MY",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

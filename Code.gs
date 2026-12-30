@@ -44,7 +44,7 @@ function doGet(e) {
   try {
     const params = (e && e.parameter) ? e.parameter : {};
     if (!verifySecret_(params.secret)) {
-      return jsonResponse_({ ok: false, error: 'PIN/Secret API tidak sah (Unauthorized).' });
+      return jsonResponse_({ ok: false, error: 'Invalid API secret (Unauthorized).' });
     }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -53,7 +53,7 @@ function doGet(e) {
     if (params.action === 'ping') {
       return jsonResponse_({
         ok: true,
-        message: 'KiraKira Google Sheets DB bersedia!',
+        message: 'KiraKira Google Sheets DB is ready!',
         sheetName: ss.getName(),
         serverTime: new Date().toISOString()
       });
@@ -84,7 +84,7 @@ function doPost(e) {
     const payload = JSON.parse(rawBody);
 
     if (!verifySecret_(payload.secret)) {
-      return jsonResponse_({ ok: false, error: 'PIN/Secret API tidak sah (Unauthorized).' });
+      return jsonResponse_({ ok: false, error: 'Invalid API secret (Unauthorized).' });
     }
 
     const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -95,7 +95,7 @@ function doPost(e) {
     if (action === 'setup') {
       return jsonResponse_({
         ok: true,
-        message: 'Tab Incomes & Commitments berjaya disemak/dibina.',
+        message: 'Incomes & Commitments tabs verified/created.',
         serverTime: new Date().toISOString()
       });
     }

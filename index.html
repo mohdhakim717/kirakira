@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms" class="dark">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="KiraKira" />
-  <meta name="description" content="KiraKira — Aplikasi PWA pengurusan gaji bulanan, komitmen tetap, dan penjejak hutang." />
-  <title>KiraKira — Bajet Gaji & Komitmen</title>
+  <meta name="description" content="KiraKira — Monthly salary budgeting, commitments and debt tracker PWA." />
+  <title>KiraKira — Salary Budget & Commitments</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23090d16'/%3E%3Ccircle cx='144' cy='48' r='14' fill='%2310b981'/%3E%3Cpath d='M48 52v88M48 98l40-46M64 82l30 58M112 52v88M112 98l36-42M124 84l26 56' stroke='%23f8fafc' stroke-width='13' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
@@ -1123,7 +1123,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- ==================== BIOMETRIC & PIN LOCK SCREEN ==================== -->
-  <section id="lockScreen" class="lock-screen" aria-label="Skrin Kunci Keselamatan">
+  <section id="lockScreen" class="lock-screen" aria-label="Security Lock Screen">
     <div class="lock-brand">
       <div class="lock-logo">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1132,7 +1132,7 @@
         </svg>
       </div>
       <h1 class="lock-title">KiraKira</h1>
-      <p id="lockSubtitle" class="lock-subtitle">Masukkan PIN keselamatan atau gunakan Cap Jari / Face ID</p>
+      <p id="lockSubtitle" class="lock-subtitle">Enter your security PIN or use Fingerprint / Face ID</p>
     </div>
 
     <div class="pin-display-wrap">
@@ -1150,11 +1150,11 @@
           <path d="M8.65 22c.21-.66.45-1.32.57-2"/>
           <path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>
         </svg>
-        <span id="bioBtnLabel">Buka dengan Cap Jari / Face ID</span>
+        <span id="bioBtnLabel">Unlock with Fingerprint / Face ID</span>
       </button>
     </div>
 
-    <div class="keypad" role="group" aria-label="Pad Nombor PIN">
+    <div class="keypad" role="group" aria-label="PIN Keypad">
       <button type="button" class="key-btn" onclick="pressPinKey('1')">1</button>
       <button type="button" class="key-btn" onclick="pressPinKey('2')">2</button>
       <button type="button" class="key-btn" onclick="pressPinKey('3')">3</button>
@@ -1164,7 +1164,7 @@
       <button type="button" class="key-btn" onclick="pressPinKey('7')">7</button>
       <button type="button" class="key-btn" onclick="pressPinKey('8')">8</button>
       <button type="button" class="key-btn" onclick="pressPinKey('9')">9</button>
-      <button type="button" class="key-btn" onclick="backspacePin()" aria-label="Padam">⌫</button>
+      <button type="button" class="key-btn" onclick="backspacePin()" aria-label="Delete">⌫</button>
       <button type="button" class="key-btn" onclick="pressPinKey('0')">0</button>
       <button id="pinSubmitKey" type="button" class="key-btn action-key" onclick="submitPin()" disabled>OK</button>
     </div>
@@ -1183,11 +1183,11 @@
         </div>
 
         <div class="header-actions">
-          <button id="syncHeaderBtn" type="button" class="sync-pill" onclick="handleManualSyncClick()" title="Sync ke Google Sheets">
+          <button id="syncHeaderBtn" type="button" class="sync-pill" onclick="handleManualSyncClick()" title="Sync to Google Sheets">
             <span id="syncDot" class="sync-dot"></span>
-            <span id="syncText">Lokal</span>
+            <span id="syncText">Local</span>
           </button>
-          <button type="button" class="icon-btn" onclick="lockAppNow()" title="Kunci Aplikasi">
+          <button type="button" class="icon-btn" onclick="lockAppNow()" title="Lock App">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
               <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
@@ -1198,40 +1198,40 @@
 
       <!-- Month Navigator -->
       <div class="month-bar">
-        <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Bulan Sebelumnya">
+        <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Previous Month">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
         </button>
         <div class="month-center">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
           </svg>
-          <span id="activeMonthLabel">Disember 2026</span>
+          <span id="activeMonthLabel">December 2026</span>
           <input id="monthPickerInput" type="month" class="month-picker-native" onchange="setMonthYear(this.value)" />
         </div>
-        <button type="button" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Bulan Seterusnya">
+        <button type="button" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Next Month">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
         </button>
       </div>
     </header>
 
-    <!-- ==================== TAB 1: HOME (UTAMA) ==================== -->
+    <!-- ==================== TAB 1: HOME ==================== -->
     <main id="tab-home" class="page-content">
       <!-- Net Balance Hero Card -->
       <div id="heroCard" class="hero-card">
         <div class="hero-top">
           <div>
-            <div class="hero-label" data-i18n="netBalanceLabel">Baki Bersih (Selamat Belanja)</div>
+            <div class="hero-label">Net Balance (Safe to Spend)</div>
             <div id="heroNetBalance" class="hero-amount">RM 0.00</div>
           </div>
-          <span id="heroHealthBadge" class="hero-badge">Sihat</span>
+          <span id="heroHealthBadge" class="hero-badge">Healthy</span>
         </div>
         <div class="hero-meter">
           <div class="meter-track">
             <div id="heroMeterFill" class="meter-fill" style="width: 0%"></div>
           </div>
           <div class="hero-meta">
-            <span id="heroUsedPct">0% komitmen daripada pendapatan</span>
-            <span id="heroDailySafe">RM 0.00 / hari</span>
+            <span id="heroUsedPct">0% of income committed</span>
+            <span id="heroDailySafe">RM 0.00 / day</span>
           </div>
         </div>
       </div>
@@ -1240,35 +1240,35 @@
       <div class="summary-grid">
         <div class="stat-card">
           <div class="stat-header">
-            <span data-i18n="totalIncome">Jumlah Pendapatan</span>
-            <button type="button" class="tiny-link-btn" onclick="openIncomeModal()" data-i18n="editBtn">Ubah</button>
+            <span>Total Income</span>
+            <button type="button" class="tiny-link-btn" onclick="openIncomeModal()">Edit</button>
           </div>
           <div id="cardTotalIncome" class="stat-value text-sky">RM 0.00</div>
-          <div id="cardIncomeSub" class="stat-sub">Gaji + Sampingan</div>
+          <div id="cardIncomeSub" class="stat-sub">Salary + Side Income</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-header">
-            <span data-i18n="totalCommitments">Komitmen & Hutang</span>
+            <span>Commitments & Debt</span>
           </div>
           <div id="cardTotalCommitments" class="stat-value">RM 0.00</div>
-          <div id="cardCommitmentsCount" class="stat-sub">0 rekod bulan ini</div>
+          <div id="cardCommitmentsCount" class="stat-sub">0 records this month</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-header">
-            <span data-i18n="totalPaid">Sudah Dibayar</span>
+            <span>Total Paid</span>
           </div>
           <div id="cardTotalPaid" class="stat-value text-emerald">RM 0.00</div>
-          <div id="cardPaidCount" class="stat-sub">0 selesai</div>
+          <div id="cardPaidCount" class="stat-sub">0 paid</div>
         </div>
 
         <div class="stat-card">
           <div class="stat-header">
-            <span data-i18n="totalUnpaid">Belum Dibayar</span>
+            <span>Total Unpaid</span>
           </div>
           <div id="cardTotalUnpaid" class="stat-value text-amber">RM 0.00</div>
-          <div id="cardUnpaidCount" class="stat-sub">0 tertunggak/belum</div>
+          <div id="cardUnpaidCount" class="stat-sub">0 unpaid</div>
         </div>
       </div>
 
@@ -1276,9 +1276,9 @@
       <div id="notifBanner" class="section-card hidden" style="padding: 12px 14px; border-color: rgba(56, 189, 248, 0.3);">
         <div style="display:flex; align-items:center; justify-content:space-between; gap:10px;">
           <div style="font-size:0.8rem; color:var(--text-secondary);">
-            🔔 <strong style="color:var(--text-primary);">Aktifkan Peringatan Bil</strong> supaya tidak terlepas tarikh bayaran.
+            🔔 <strong style="color:var(--text-primary);">Enable Bill Reminders</strong> so you never miss a due date.
           </div>
-          <button type="button" class="mini-btn cal" onclick="requestNotificationAccess()">Benarkan</button>
+          <button type="button" class="mini-btn cal" onclick="requestNotificationAccess()">Allow</button>
         </div>
       </div>
 
@@ -1287,7 +1287,7 @@
         <div class="section-head">
           <div class="section-title">
             <span>⏰</span>
-            <span data-i18n="dueSoonTitle">Perlu Dibayar Segera (≤ 3 Hari)</span>
+            <span>Due Soon & Overdue (≤ 3 Days)</span>
           </div>
           <span id="dueSoonCount" class="count-pill">0</span>
         </div>
@@ -1299,54 +1299,54 @@
         <div class="section-head">
           <div class="section-title">
             <span>📊</span>
-            <span data-i18n="categoryBreakdown">Pecahan Kategori</span>
+            <span>Category Breakdown</span>
           </div>
-          <button type="button" class="tiny-link-btn" onclick="switchTab('insights')">Analisis Penuh →</button>
+          <button type="button" class="tiny-link-btn" onclick="switchTab('insights')">Full Insights →</button>
         </div>
         <div id="homeCategoryBars" class="cat-progress-list"></div>
       </div>
     </main>
 
-    <!-- ==================== TAB 2: COMMITMENTS (KOMITMEN) ==================== -->
+    <!-- ==================== TAB 2: COMMITMENTS ==================== -->
     <main id="tab-commitments" class="page-content hidden">
       <!-- Quick Actions Bar -->
       <div style="display:flex; gap:8px;">
         <button type="button" class="btn btn-secondary" style="flex:1; padding:10px 12px; font-size:0.81rem;" onclick="openCopyMonthModal()">
-          📋 <span data-i18n="copyRecurringBtn">Salin Komitmen Tetap ke Bulan Baru</span>
+          📋 <span>Copy Fixed Commitments to New Month</span>
         </button>
       </div>
 
       <!-- Search & Status Filter -->
       <div class="form-row-2" style="margin-bottom: -4px;">
-        <input id="searchInput" type="search" class="form-input" placeholder="Cari komitmen..." oninput="renderCommitmentsTab()" style="padding: 9px 12px; font-size: 0.84rem;" />
+        <input id="searchInput" type="search" class="form-input" placeholder="Search commitments..." oninput="renderCommitmentsTab()" style="padding: 9px 12px; font-size: 0.84rem;" />
         <select id="statusFilterSelect" class="form-select" onchange="renderCommitmentsTab()" style="padding: 9px 12px; font-size: 0.84rem;">
-          <option value="ALL">Semua Status</option>
-          <option value="Unpaid">Belum Bayar</option>
-          <option value="Paid">Sudah Bayar</option>
+          <option value="ALL">All Statuses</option>
+          <option value="Unpaid">Unpaid</option>
+          <option value="Paid">Paid</option>
         </select>
       </div>
 
       <!-- Category Filter Chips -->
       <div id="categoryFilterBar" class="filter-scroll">
-        <button type="button" class="chip active" data-cat="ALL" onclick="setCategoryFilter('ALL')">Semua</button>
-        <button type="button" class="chip" data-cat="Fixed" onclick="setCategoryFilter('Fixed')">Tetap (Fixed)</button>
-        <button type="button" class="chip" data-cat="Debt" onclick="setCategoryFilter('Debt')">Hutang (Debt)</button>
-        <button type="button" class="chip" data-cat="Variable" onclick="setCategoryFilter('Variable')">Berubah (Variable)</button>
-        <button type="button" class="chip" data-cat="Savings" onclick="setCategoryFilter('Savings')">Simpanan (Savings)</button>
+        <button type="button" class="chip active" data-cat="ALL" onclick="setCategoryFilter('ALL')">All</button>
+        <button type="button" class="chip" data-cat="Fixed" onclick="setCategoryFilter('Fixed')">Fixed</button>
+        <button type="button" class="chip" data-cat="Debt" onclick="setCategoryFilter('Debt')">Debt</button>
+        <button type="button" class="chip" data-cat="Variable" onclick="setCategoryFilter('Variable')">Variable</button>
+        <button type="button" class="chip" data-cat="Savings" onclick="setCategoryFilter('Savings')">Savings</button>
       </div>
 
       <!-- Commitments List -->
       <div id="commitmentsContainer" class="commitment-list"></div>
     </main>
 
-    <!-- ==================== TAB 3: INSIGHTS (ANALISIS) ==================== -->
+    <!-- ==================== TAB 3: INSIGHTS ==================== -->
     <main id="tab-insights" class="page-content hidden">
       <!-- Automated Smart Insights -->
       <div class="section-card">
         <div class="section-head">
           <div class="section-title">
             <span>🧠</span>
-            <span data-i18n="smartInsightsTitle">Rumusan & Analisis Pintar</span>
+            <span>Smart Financial Insights</span>
           </div>
           <span id="dsrBadge" class="count-pill">DSR 0%</span>
         </div>
@@ -1358,7 +1358,7 @@
         <div class="section-head">
           <div class="section-title">
             <span>🍩</span>
-            <span>Carta Agihan Komitmen & Baki</span>
+            <span>Commitments & Balance Distribution</span>
           </div>
         </div>
         <div class="chart-wrap">
@@ -1372,7 +1372,7 @@
         <div class="section-head">
           <div class="section-title">
             <span>📈</span>
-            <span>Trend 6 Bulan (Pendapatan vs Komitmen)</span>
+            <span>6-Month Trend (Income vs Commitments)</span>
           </div>
         </div>
         <div class="chart-wrap">
@@ -1381,7 +1381,7 @@
       </div>
     </main>
 
-    <!-- ==================== TAB 4: SETTINGS (TETAPAN) ==================== -->
+    <!-- ==================== TAB 4: SETTINGS ==================== -->
     <main id="tab-settings" class="page-content hidden">
       <!-- Google Sheets Cloud Sync Setup -->
       <div class="section-card">
@@ -1393,30 +1393,30 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="gsheetUrlInput">URL Web App Google Apps Script (`.../exec`)</label>
+          <label class="form-label" for="gsheetUrlInput">Google Apps Script Web App URL (.../exec)</label>
           <input id="gsheetUrlInput" type="url" class="form-input" placeholder="https://script.google.com/macros/s/.../exec" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="gsheetSecretInput">API Secret (Pilihan — jika ditetapkan dalam Script Properties)</label>
-          <input id="gsheetSecretInput" type="password" class="form-input" placeholder="Biarkan kosong jika tiada" />
+          <label class="form-label" for="gsheetSecretInput">API Secret (Optional — only if set in Script Properties)</label>
+          <input id="gsheetSecretInput" type="password" class="form-input" placeholder="Leave blank if not used" />
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
           <button type="button" class="btn btn-primary btn-full" onclick="saveAndSyncGSheet()">
-            🔄 Simpan URL & Sync ke GSheet Sekarang
+            🔄 Save URL & Sync to GSheet Now
           </button>
           <div class="form-row-2">
             <button type="button" class="btn btn-secondary" onclick="pullFromGSheet()" style="font-size:0.8rem;">
-              ⬇️ Tarik Data GSheet
+              ⬇️ Pull from GSheet
             </button>
             <button type="button" class="btn btn-secondary" onclick="pushOverwriteGSheet()" style="font-size:0.8rem;">
-              ⬆️ Tulis Ganti GSheet
+              ⬆️ Overwrite GSheet
             </button>
           </div>
         </div>
         <p id="lastSyncInfo" style="font-size:0.75rem; color:var(--text-muted); margin-top:10px;">
-          Status: Menggunakan simpanan lokal (localStorage).
+          Status: Using local storage (localStorage).
         </p>
       </div>
 
@@ -1425,78 +1425,67 @@
         <div class="section-head">
           <div class="section-title">
             <span>🔐</span>
-            <span>Keselamatan & Biometrik</span>
+            <span>Security & Biometrics</span>
           </div>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Log Masuk Cap Jari / Face ID</div>
+            <div class="settings-label">Fingerprint / Face ID Login</div>
             <div id="bioSettingStatus" class="settings-sub">WebAuthn Platform Authenticator</div>
           </div>
-          <button id="bioToggleBtn" type="button" class="mini-btn pay" onclick="toggleBiometricSetting()">Aktifkan</button>
+          <button id="bioToggleBtn" type="button" class="mini-btn pay" onclick="toggleBiometricSetting()">Enable</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Tukar PIN Keselamatan (4–6 Digit)</div>
-            <div class="settings-sub">PIN sandaran jika biometrik gagal</div>
+            <div class="settings-label">Change Security PIN (4–6 Digits)</div>
+            <div class="settings-sub">Fallback PIN if biometrics fail</div>
           </div>
-          <button type="button" class="mini-btn cal" onclick="startPinReset()">Tukar PIN</button>
+          <button type="button" class="mini-btn cal" onclick="startPinReset()">Change PIN</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Auto-Kunci Bila Tukar Aplikasi</div>
-            <div class="settings-sub">Kunci semula selepas 60 saat di latar belakang</div>
+            <div class="settings-label">Auto-Lock When Switching Apps</div>
+            <div class="settings-sub">Re-lock after 60 seconds in the background</div>
           </div>
           <input id="autoLockToggle" type="checkbox" style="width:20px; height:20px; accent-color:#10b981;" onchange="toggleAutoLock(this.checked)" />
         </div>
       </div>
 
-      <!-- Notifications & Language -->
+      <!-- Notifications & Data -->
       <div class="section-card">
         <div class="section-head">
           <div class="section-title">
             <span>⚙️</span>
-            <span>Peringatan, Bahasa & Data</span>
+            <span>Reminders & Data</span>
           </div>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Notifikasi Peringatan Bil</div>
-            <div id="notifStatusText" class="settings-sub">Status kebenaran pelayar</div>
+            <div class="settings-label">Bill Reminder Notifications</div>
+            <div id="notifStatusText" class="settings-sub">Browser permission status</div>
           </div>
-          <button type="button" class="mini-btn cal" onclick="testOrEnableNotification()">Uji / Aktifkan</button>
+          <button type="button" class="mini-btn cal" onclick="testOrEnableNotification()">Test / Enable</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Bahasa Antaramuka (UI Language)</div>
-            <div class="settings-sub">Bahasa Melayu (Lalai) / English</div>
+            <div class="settings-label">Sample Data (Demo Salary & Commitments)</div>
+            <div class="settings-sub">Load sample records to try charts & DSR</div>
           </div>
-          <select id="langSelect" class="form-select" style="width:auto; padding:6px 10px; font-size:0.8rem;" onchange="changeLanguage(this.value)">
-            <option value="ms">Bahasa Melayu</option>
-            <option value="en">English</option>
-          </select>
+          <button type="button" class="mini-btn pay" onclick="loadSampleData()">Load Sample</button>
         </div>
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Data Contoh (Demo Gaji & Komitmen)</div>
-            <div class="settings-sub">Muatkan contoh rekod untuk mencuba carta & DSR</div>
-          </div>
-          <button type="button" class="mini-btn pay" onclick="loadSampleData()">Muat Contoh</button>
-        </div>
-
-        <div class="settings-row">
-          <div>
-            <div class="settings-label">Eksport / Import Sandaran JSON</div>
-            <div class="settings-sub">Simpan salinan lokal di telefon anda</div>
+            <div class="settings-label">Export / Import JSON Backup</div>
+            <div class="settings-sub">Keep a local copy on your phone</div>
           </div>
           <div style="display:flex; gap:6px;">
-            <button type="button" class="mini-btn" onclick="exportBackupJson()">Eksport</button>
+            <button type="button" class="mini-btn" onclick="exportBackupJson()">Export</button>
             <label class="mini-btn" style="cursor:pointer;">
               Import
               <input type="file" accept=".json" class="hidden" onchange="importBackupJson(event)" />
@@ -1507,7 +1496,7 @@
     </main>
 
     <!-- Floating Add Commitment Button -->
-    <button type="button" class="fab" onclick="openCommitmentModal()" aria-label="Tambah Komitmen atau Hutang">
+    <button type="button" class="fab" onclick="openCommitmentModal()" aria-label="Add Commitment or Debt">
       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
         <line x1="12" y1="5" x2="12" y2="19"></line>
         <line x1="5" y1="12" x2="19" y2="12"></line>
@@ -1515,33 +1504,33 @@
     </button>
 
     <!-- Bottom Navigation Bar -->
-    <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <nav class="bottom-nav" aria-label="Main Navigation">
       <button type="button" class="nav-item active" data-tab="home" onclick="switchTab('home')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
-        <span data-i18n="navHome">Utama</span>
+        <span>Home</span>
       </button>
 
       <button type="button" class="nav-item" data-tab="commitments" onclick="switchTab('commitments')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/>
         </svg>
-        <span data-i18n="navCommitments">Komitmen</span>
+        <span>Commitments</span>
       </button>
 
       <button type="button" class="nav-item" data-tab="insights" onclick="switchTab('insights')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
-        <span data-i18n="navInsights">Analisis</span>
+        <span>Insights</span>
       </button>
 
       <button type="button" class="nav-item" data-tab="settings" onclick="switchTab('settings')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
         </svg>
-        <span data-i18n="navSettings">Tetapan</span>
+        <span>Settings</span>
       </button>
     </nav>
   </div>
@@ -1550,31 +1539,31 @@
   <div id="incomeModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('incomeModal')">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title">💰 Gaji & Pendapatan (<span id="incomeModalMonth"></span>)</h2>
+        <h2 class="modal-title">💰 Salary & Income (<span id="incomeModalMonth"></span>)</h2>
         <button type="button" class="icon-btn" onclick="closeModal('incomeModal')">✕</button>
       </div>
 
       <button type="button" class="mini-btn cal" style="margin-bottom:14px;" onclick="copyPreviousMonthSalary()">
-        📋 Salin Gaji Bulan Lepas
+        📋 Copy Last Month's Salary
       </button>
 
       <form onsubmit="saveIncomeForm(event)">
         <div class="form-group">
-          <label class="form-label" for="netSalaryInput">Gaji Bersih Bulanan (RM)</label>
-          <input id="netSalaryInput" type="number" step="0.01" min="0" class="form-input" placeholder="Contoh: 4500.00" required />
+          <label class="form-label" for="netSalaryInput">Monthly Net Salary (RM)</label>
+          <input id="netSalaryInput" type="number" step="0.01" min="0" class="form-input" placeholder="e.g. 4500.00" required />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="sideIncomeInput">Pendapatan Sampingan / Bonus / OT (RM)</label>
-          <input id="sideIncomeInput" type="number" step="0.01" min="0" class="form-input" placeholder="Contoh: 500.00" />
+          <label class="form-label" for="sideIncomeInput">Side Income / Bonus / OT (RM)</label>
+          <input id="sideIncomeInput" type="number" step="0.01" min="0" class="form-input" placeholder="e.g. 500.00" />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="incomeNotesInput">Nota (Pilihan)</label>
-          <input id="incomeNotesInput" type="text" class="form-input" placeholder="Contoh: Termasuk elaun & freelance" />
+          <label class="form-label" for="incomeNotesInput">Notes (Optional)</label>
+          <input id="incomeNotesInput" type="text" class="form-input" placeholder="e.g. Includes allowances & freelance" />
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full">Simpan Pendapatan</button>
+        <button type="submit" class="btn btn-primary btn-full">Save Income</button>
       </form>
     </div>
   </div>
@@ -1583,74 +1572,74 @@
   <div id="commitmentModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('commitmentModal')">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 id="commitmentModalTitle" class="modal-title">Tambah Komitmen / Hutang</h2>
+        <h2 id="commitmentModalTitle" class="modal-title">Add Commitment / Debt</h2>
         <button type="button" class="icon-btn" onclick="closeModal('commitmentModal')">✕</button>
       </div>
 
       <!-- Quick Presets -->
       <div id="presetBar" class="preset-grid">
-        <button type="button" class="preset-chip" onclick="applyPreset('Sewa / Pinjaman Rumah', 'Fixed', 28)">🏠 Rumah</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Ansuran Kereta', 'Debt', 28)">🚗 Kereta</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Ansuran Motosikal', 'Debt', 28)">🏍️ Motosikal</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Bil Elektrik & Air', 'Fixed', 15)">⚡ Elektrik/Air</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Internet & Telco', 'Fixed', 20)">🌐 Internet</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Kad Kredit', 'Debt', 25)">💳 Kad Kredit</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Pinjaman Peribadi', 'Debt', 28)">🏦 Pinjaman Peribadi</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Simpanan / Pelaburan', 'Savings', 5)">💎 Simpanan</button>
-        <button type="button" class="preset-chip" onclick="applyPreset('Belanja Harian & Dapur', 'Variable', 30)">🛒 Belanja Harian</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Rent / Mortgage', 'Fixed', 28)">🏠 Rent/Mortgage</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Car Loan', 'Debt', 28)">🚗 Car</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Motorcycle Loan', 'Debt', 28)">🏍️ Motorcycle</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Electricity & Water', 'Fixed', 15)">⚡ Electricity/Water</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Internet & Mobile', 'Fixed', 20)">🌐 Internet</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Credit Card', 'Debt', 25)">💳 Credit Card</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Personal Loan', 'Debt', 28)">🏦 Personal Loan</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Savings / Investments', 'Savings', 5)">💎 Savings</button>
+        <button type="button" class="preset-chip" onclick="applyPreset('Daily Expenses & Groceries', 'Variable', 30)">🛒 Daily Expenses</button>
       </div>
 
       <form onsubmit="saveCommitmentForm(event)">
         <input id="itemIdInput" type="hidden" />
 
         <div class="form-group">
-          <label class="form-label" for="itemNameInput">Nama Komitmen / Hutang</label>
-          <input id="itemNameInput" type="text" class="form-input" placeholder="Contoh: Ansuran Kereta Myvi" required />
+          <label class="form-label" for="itemNameInput">Commitment / Debt Name</label>
+          <input id="itemNameInput" type="text" class="form-input" placeholder="e.g. Myvi Car Loan" required />
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="itemCategoryInput">Kategori</label>
+            <label class="form-label" for="itemCategoryInput">Category</label>
             <select id="itemCategoryInput" class="form-select">
-              <option value="Fixed">Tetap (Fixed)</option>
-              <option value="Debt">Hutang (Debt)</option>
-              <option value="Variable">Berubah (Variable)</option>
-              <option value="Savings">Simpanan (Savings)</option>
+              <option value="Fixed">Fixed</option>
+              <option value="Debt">Debt</option>
+              <option value="Variable">Variable</option>
+              <option value="Savings">Savings</option>
             </select>
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="itemAmountInput">Jumlah (RM)</label>
+            <label class="form-label" for="itemAmountInput">Amount (RM)</label>
             <input id="itemAmountInput" type="number" step="0.01" min="0" class="form-input" placeholder="0.00" required />
           </div>
         </div>
 
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="itemDueDateInput">Tarikh Akhir Bayaran</label>
+            <label class="form-label" for="itemDueDateInput">Due Date</label>
             <input id="itemDueDateInput" type="date" class="form-input" required />
           </div>
 
           <div class="form-group">
-            <label class="form-label" for="itemStatusInput">Status Bayaran</label>
+            <label class="form-label" for="itemStatusInput">Payment Status</label>
             <select id="itemStatusInput" class="form-select">
-              <option value="Unpaid">Belum Bayar (Unpaid)</option>
-              <option value="Paid">Selesai (Paid)</option>
+              <option value="Unpaid">Unpaid</option>
+              <option value="Paid">Paid</option>
             </select>
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="itemMonthInput">Bulan / Tahun Rekod</label>
+          <label class="form-label" for="itemMonthInput">Record Month / Year</label>
           <input id="itemMonthInput" type="month" class="form-input" required />
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="itemNotesInput">Nota (No. Akaun / Baki Ansuran / Rujukan)</label>
-          <input id="itemNotesInput" type="text" class="form-input" placeholder="Contoh: Maybank Auto-debit / Baki 24 bulan" />
+          <label class="form-label" for="itemNotesInput">Notes (Account No. / Remaining Installments / Reference)</label>
+          <input id="itemNotesInput" type="text" class="form-input" placeholder="e.g. Maybank auto-debit / 24 months left" />
         </div>
 
-        <button type="submit" class="btn btn-primary btn-full">Simpan Rekod</button>
+        <button type="submit" class="btn btn-primary btn-full">Save Record</button>
       </form>
     </div>
   </div>
@@ -1659,50 +1648,50 @@
   <div id="copyMonthModal" class="modal-backdrop hidden" onclick="if(event.target===this)closeModal('copyMonthModal')">
     <div class="modal-sheet">
       <div class="modal-header">
-        <h2 class="modal-title">📋 Salin Komitmen Tetap ke Bulan Baru</h2>
+        <h2 class="modal-title">📋 Copy Fixed Commitments to New Month</h2>
         <button type="button" class="icon-btn" onclick="closeModal('copyMonthModal')">✕</button>
       </div>
 
       <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:14px;">
-        Salin komitmen berulang supaya anda tidak perlu menaip semula setiap bulan. Status akan ditetapkan semula kepada <strong>Belum Bayar</strong> dan tarikh akhir disesuaikan ke bulan sasaran.
+        Copy recurring commitments so you don't have to re-enter them every month. Status will be reset to <strong>Unpaid</strong> and due dates shifted to the target month.
       </p>
 
       <form onsubmit="executeCopyRecurring(event)">
         <div class="form-row-2">
           <div class="form-group">
-            <label class="form-label" for="copyFromMonth">Salin Dari Bulan</label>
+            <label class="form-label" for="copyFromMonth">Copy From Month</label>
             <input id="copyFromMonth" type="month" class="form-input" required />
           </div>
           <div class="form-group">
-            <label class="form-label" for="copyToMonth">Ke Bulan Sasaran</label>
+            <label class="form-label" for="copyToMonth">To Target Month</label>
             <input id="copyToMonth" type="month" class="form-input" required />
           </div>
         </div>
 
         <div class="form-group">
-          <label class="form-label">Pilih Kategori Untuk Disalin</label>
+          <label class="form-label">Categories to Copy</label>
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:4px;">
             <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
-              <input id="chkCopyFixed" type="checkbox" checked style="accent-color:#10b981;" /> Tetap (Fixed)
+              <input id="chkCopyFixed" type="checkbox" checked style="accent-color:#10b981;" /> Fixed
             </label>
             <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
-              <input id="chkCopyDebt" type="checkbox" checked style="accent-color:#10b981;" /> Hutang (Debt)
+              <input id="chkCopyDebt" type="checkbox" checked style="accent-color:#10b981;" /> Debt
             </label>
             <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
-              <input id="chkCopySavings" type="checkbox" checked style="accent-color:#10b981;" /> Simpanan (Savings)
+              <input id="chkCopySavings" type="checkbox" checked style="accent-color:#10b981;" /> Savings
             </label>
             <label style="display:flex; align-items:center; gap:8px; font-size:0.83rem;">
-              <input id="chkCopyVariable" type="checkbox" style="accent-color:#10b981;" /> Berubah (Variable)
+              <input id="chkCopyVariable" type="checkbox" style="accent-color:#10b981;" /> Variable
             </label>
           </div>
         </div>
 
         <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; margin-bottom:16px; color:var(--text-secondary);">
           <input id="chkCopyIncome" type="checkbox" checked style="accent-color:#10b981;" />
-          Salin sekali Gaji Bersih jika bulan sasaran masih kosong
+          Also copy net salary if the target month has none yet
         </label>
 
-        <button type="submit" class="btn btn-primary btn-full">Salin Sekarang</button>
+        <button type="submit" class="btn btn-primary btn-full">Copy Now</button>
       </form>
     </div>
   </div>
@@ -1716,45 +1705,8 @@
     const STORAGE_CONFIG_KEY = 'kirakira_config_v1';
     const STORAGE_NOTIF_KEY = 'kirakira_last_notif_date';
 
-    const MONTH_NAMES_MS = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'];
-    const MONTH_NAMES_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-
-    const I18N = {
-      ms: {
-        netBalanceLabel: 'Baki Bersih (Selamat Belanja)',
-        totalIncome: 'Jumlah Pendapatan',
-        totalCommitments: 'Komitmen & Hutang',
-        totalPaid: 'Sudah Dibayar',
-        totalUnpaid: 'Belum Dibayar',
-        editBtn: 'Ubah',
-        dueSoonTitle: 'Perlu Dibayar Segera (≤ 3 Hari)',
-        categoryBreakdown: 'Pecahan Kategori',
-        copyRecurringBtn: 'Salin Komitmen Tetap ke Bulan Baru',
-        smartInsightsTitle: 'Rumusan & Analisis Pintar',
-        navHome: 'Utama',
-        navCommitments: 'Komitmen',
-        navInsights: 'Analisis',
-        navSettings: 'Tetapan',
-        catLabels: { Fixed: 'Tetap', Debt: 'Hutang', Variable: 'Berubah', Savings: 'Simpanan' }
-      },
-      en: {
-        netBalanceLabel: 'Net Balance (Safe to Spend)',
-        totalIncome: 'Total Income',
-        totalCommitments: 'Commitments & Debt',
-        totalPaid: 'Total Paid',
-        totalUnpaid: 'Total Unpaid',
-        editBtn: 'Edit',
-        dueSoonTitle: 'Due Soon & Overdue (≤ 3 Days)',
-        categoryBreakdown: 'Category Breakdown',
-        copyRecurringBtn: 'Copy Fixed Commitments to New Month',
-        smartInsightsTitle: 'Smart Financial Insights',
-        navHome: 'Home',
-        navCommitments: 'Commitments',
-        navInsights: 'Insights',
-        navSettings: 'Settings',
-        catLabels: { Fixed: 'Fixed', Debt: 'Debt', Variable: 'Variable', Savings: 'Savings' }
-      }
-    };
+    const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const CAT_LABELS = { Fixed: 'Fixed', Debt: 'Debt', Variable: 'Variable', Savings: 'Savings' };
 
     const CAT_COLORS = {
       Fixed: '#38bdf8',
@@ -1774,7 +1726,6 @@
     let config = {
       gsheetUrl: '',
       gsheetSecret: '',
-      lang: 'ms',
       autoLock: true,
       pendingSync: false,
       lastSyncedAt: ''
@@ -1828,8 +1779,7 @@
     function formatMonthDisplay(ym) {
       if (!ym || !ym.includes('-')) return ym;
       const [y, m] = ym.split('-').map(Number);
-      const names = config.lang === 'en' ? MONTH_NAMES_EN : MONTH_NAMES_MS;
-      return `${names[(m - 1) % 12]} ${y}`;
+      return `${MONTH_NAMES[(m - 1) % 12]} ${y}`;
     }
 
     function getPrevMonthYear(ym, offset = -1) {
@@ -1840,8 +1790,7 @@
 
     function daysUntilDate(dueDateStr) {
       if (!dueDateStr) return 999;
-      const todayStr = getTodayISO();
-      const [ty, tm, td] = todayStr.split('-').map(Number);
+      const [ty, tm, td] = getTodayISO().split('-').map(Number);
       const [dy, dm, dd] = dueDateStr.split('-').map(Number);
       const t0 = new Date(ty, tm - 1, td).getTime();
       const t1 = new Date(dy, dm - 1, dd).getTime();
@@ -1882,7 +1831,7 @@
           db.deletedIds = Array.isArray(parsed.deletedIds) ? parsed.deletedIds : [];
         }
       } catch (e) {
-        console.error('Gagal baca DB localStorage:', e);
+        console.error('Failed to read localStorage DB:', e);
       }
 
       try {
@@ -1964,7 +1913,7 @@
     async function registerBiometricCredential() {
       const supported = await isPlatformBiometricSupported();
       if (!supported) {
-        showToast('Peranti/pelayar ini tidak menyokong WebAuthn Biometrik (pastikan HTTPS/localhost).');
+        showToast('This device/browser does not support WebAuthn biometrics (HTTPS or localhost required).');
         return false;
       }
 
@@ -1975,11 +1924,11 @@
         const credential = await navigator.credentials.create({
           publicKey: {
             challenge,
-            rp: { name: 'KiraKira Bajet PWA' },
+            rp: { name: 'KiraKira Budget PWA' },
             user: {
               id: userId,
               name: 'kirakira-user',
-              displayName: 'Pengguna KiraKira'
+              displayName: 'KiraKira User'
             },
             pubKeyCredParams: [
               { type: 'public-key', alg: -7 },   // ES256
@@ -1999,13 +1948,13 @@
           authState.bioCredId = bufferToBase64Url(credential.rawId);
           authState.bioEnabled = true;
           saveAuthLocal();
-          showToast('Cap Jari / Face ID berjaya diaktifkan!');
+          showToast('Fingerprint / Face ID enabled!');
           renderSettingsSecurity();
           return true;
         }
       } catch (err) {
         console.warn('WebAuthn register cancelled/failed:', err);
-        showToast('Pendaftaran biometrik dibatalkan atau gagal. Anda boleh guna PIN.');
+        showToast('Biometric registration was cancelled or failed. You can use your PIN.');
       }
       return false;
     }
@@ -2015,7 +1964,7 @@
         return false;
       }
       try {
-        setLockMessage('Sahkan Cap Jari / Face ID anda...', '');
+        setLockMessage('Verify your Fingerprint / Face ID...', '');
         const challenge = crypto.getRandomValues(new Uint8Array(32));
         const assertion = await navigator.credentials.get({
           publicKey: {
@@ -2038,7 +1987,7 @@
         }
       } catch (err) {
         console.warn('WebAuthn unlock failed/cancelled:', err);
-        setLockMessage('Biometrik dibatalkan. Sila masukkan PIN 4–6 digit.', 'err');
+        setLockMessage('Biometrics cancelled. Please enter your 4–6 digit PIN.', 'err');
       }
       return false;
     }
@@ -2054,16 +2003,16 @@
 
       if (!authState.pinHash) {
         lockMode = 'setup_create';
-        document.getElementById('lockSubtitle').textContent = 'Selamat datang! Cipta PIN 4–6 digit untuk melindungi data gaji anda.';
-        setLockMessage('Masukkan PIN baharu (4 hingga 6 digit)', '');
+        document.getElementById('lockSubtitle').textContent = 'Welcome! Create a 4–6 digit PIN to protect your salary data.';
+        setLockMessage('Enter a new PIN (4 to 6 digits)', '');
         bioBtn.classList.add('hidden');
       } else {
         lockMode = 'unlock';
-        document.getElementById('lockSubtitle').textContent = 'Masukkan PIN keselamatan atau gunakan Cap Jari / Face ID';
+        document.getElementById('lockSubtitle').textContent = 'Enter your security PIN or use Fingerprint / Face ID';
         setLockMessage('', '');
 
         if (authState.bioEnabled && authState.bioCredId) {
-          bioLabel.textContent = 'Buka dengan Cap Jari / Face ID';
+          bioLabel.textContent = 'Unlock with Fingerprint / Face ID';
           bioBtn.classList.remove('hidden');
           if (autoPromptBio) {
             setTimeout(() => authenticateBiometric(), 250);
@@ -2121,14 +2070,14 @@
         tempSetupPin = pinBuffer;
         pinBuffer = '';
         lockMode = 'setup_confirm';
-        setLockMessage('Sahkan semula PIN anda', 'ok');
+        setLockMessage('Confirm your PIN', 'ok');
         renderPinDots();
         return;
       }
 
       if (lockMode === 'setup_confirm') {
         if (pinBuffer !== tempSetupPin) {
-          setLockMessage('PIN tidak sepadan. Cuba cipta semula.', 'err');
+          setLockMessage('PINs do not match. Please create it again.', 'err');
           renderPinDots(true);
           setTimeout(() => {
             pinBuffer = '';
@@ -2149,17 +2098,17 @@
         pinBuffer = '';
         tempSetupPin = '';
 
-        // Check if device supports platform biometric to offer 1-tap enrollment
+        // Offer 1-tap biometric enrollment if the device supports it
         const bioAvailable = await isPlatformBiometricSupported();
         if (bioAvailable && !authState.bioEnabled) {
           lockMode = 'setup_bio_offer';
-          setLockMessage('PIN disimpan! Aktifkan Cap Jari / Face ID atau tekan OK untuk teruskan.', 'ok');
+          setLockMessage('PIN saved! Enable Fingerprint / Face ID, or tap Start to continue.', 'ok');
           const bioBtn = document.getElementById('bioUnlockBtn');
-          document.getElementById('bioBtnLabel').textContent = 'Aktifkan Cap Jari / Face ID Sekarang';
+          document.getElementById('bioBtnLabel').textContent = 'Enable Fingerprint / Face ID Now';
           bioBtn.classList.remove('hidden');
           const submitBtn = document.getElementById('pinSubmitKey');
           submitBtn.disabled = false;
-          submitBtn.textContent = 'Mula';
+          submitBtn.textContent = 'Start';
           submitBtn.onclick = () => {
             submitBtn.textContent = 'OK';
             submitBtn.onclick = submitPin;
@@ -2168,7 +2117,7 @@
           return;
         }
 
-        showToast('PIN keselamatan berjaya ditetapkan!');
+        showToast('Security PIN set successfully!');
         completeUnlock();
         return;
       }
@@ -2179,7 +2128,7 @@
           pinBuffer = '';
           completeUnlock();
         } else {
-          setLockMessage('PIN salah. Sila cuba lagi.', 'err');
+          setLockMessage('Incorrect PIN. Please try again.', 'err');
           renderPinDots(true);
           setTimeout(() => {
             pinBuffer = '';
@@ -2226,9 +2175,9 @@
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('lockScreen').classList.remove('hidden');
       lockMode = 'setup_create';
-      document.getElementById('lockSubtitle').textContent = 'Tetapkan PIN 4–6 digit baharu anda';
+      document.getElementById('lockSubtitle').textContent = 'Set your new 4–6 digit PIN';
       document.getElementById('bioUnlockBtn').classList.add('hidden');
-      setLockMessage('Masukkan PIN baharu (4 hingga 6 digit)', '');
+      setLockMessage('Enter a new PIN (4 to 6 digits)', '');
       renderPinDots();
     }
 
@@ -2238,7 +2187,7 @@
         authState.bioCredId = '';
         saveAuthLocal();
         renderSettingsSecurity();
-        showToast('Log masuk biometrik dinyahaktifkan.');
+        showToast('Biometric login disabled.');
       } else {
         await registerBiometricCredential();
       }
@@ -2258,7 +2207,7 @@
       dot.className = 'sync-dot';
       if (isSyncing) {
         dot.classList.add('syncing');
-        txt.textContent = 'Sync...';
+        txt.textContent = 'Syncing...';
         return;
       }
 
@@ -2272,15 +2221,15 @@
         txt.textContent = 'Sync GSheet';
       } else {
         dot.classList.add('synced');
-        txt.textContent = 'Disegerak';
+        txt.textContent = 'Synced';
       }
 
       if (info) {
         if (!config.gsheetUrl) {
-          info.textContent = 'Status: Simpanan lokal aktif. Masukkan URL Apps Script untuk sync ke Google Sheets.';
+          info.textContent = 'Status: Local storage active. Enter your Apps Script URL to sync with Google Sheets.';
         } else {
-          const last = config.lastSyncedAt ? new Date(config.lastSyncedAt).toLocaleString('ms-MY') : 'Belum pernah';
-          info.textContent = `Sync terakhir: ${last}${config.pendingSync ? ' (Ada perubahan belum disegerak)' : ''}`;
+          const last = config.lastSyncedAt ? new Date(config.lastSyncedAt).toLocaleString('en-MY') : 'Never';
+          info.textContent = `Last sync: ${last}${config.pendingSync ? ' (Unsynced changes pending)' : ''}`;
         }
       }
     }
@@ -2288,7 +2237,7 @@
     function handleManualSyncClick() {
       if (!config.gsheetUrl) {
         switchTab('settings');
-        showToast('Masukkan URL Google Apps Script di Tetapan dahulu.');
+        showToast('Enter your Google Apps Script URL in Settings first.');
         document.getElementById('gsheetUrlInput').focus();
         return;
       }
@@ -2299,7 +2248,7 @@
       const url = document.getElementById('gsheetUrlInput').value.trim();
       const secret = document.getElementById('gsheetSecretInput').value.trim();
       if (!url) {
-        showToast('Sila masukkan URL Web App Google Apps Script (.../exec).');
+        showToast('Please enter your Google Apps Script Web App URL (.../exec).');
         return;
       }
       config.gsheetUrl = url;
@@ -2311,7 +2260,7 @@
     async function syncWithGSheet(silent = false) {
       if (!config.gsheetUrl || isSyncing) return;
       if (!navigator.onLine) {
-        if (!silent) showToast('Tiada sambungan internet. Data disimpan secara offline.');
+        if (!silent) showToast('No internet connection. Data is saved offline.');
         updateSyncIndicator();
         return;
       }
@@ -2335,7 +2284,7 @@
 
         const data = await res.json();
         if (!data || !data.ok) {
-          throw new Error((data && data.error) || 'Respons GSheet tidak sah');
+          throw new Error((data && data.error) || 'Invalid response from GSheet');
         }
 
         db.incomes = Array.isArray(data.incomes) ? data.incomes : [];
@@ -2346,10 +2295,10 @@
 
         saveDbLocal(false);
         renderAll();
-        if (!silent) showToast('Berjaya disegerakkan dengan Google Sheets!');
+        if (!silent) showToast('Synced with Google Sheets!');
       } catch (err) {
         console.error('GSheet Sync Error:', err);
-        if (!silent) showToast('Gagal sync ke GSheet: ' + (err.message || 'Semak URL & akses Anyone'));
+        if (!silent) showToast('GSheet sync failed: ' + (err.message || 'Check the URL & "Anyone" access'));
       } finally {
         isSyncing = false;
         updateSyncIndicator();
@@ -2360,7 +2309,7 @@
       const url = document.getElementById('gsheetUrlInput').value.trim() || config.gsheetUrl;
       const secret = document.getElementById('gsheetSecretInput').value.trim() || config.gsheetSecret;
       if (!url) {
-        showToast('Sila masukkan URL Google Apps Script dahulu.');
+        showToast('Please enter your Google Apps Script URL first.');
         return;
       }
       config.gsheetUrl = url;
@@ -2374,7 +2323,7 @@
         const fullUrl = `${url}${sep}action=pull&secret=${encodeURIComponent(secret || '')}`;
         const res = await fetch(fullUrl, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal tarik data');
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Failed to pull data');
 
         db.incomes = Array.isArray(data.incomes) ? data.incomes : [];
         db.commitments = Array.isArray(data.commitments) ? data.commitments : [];
@@ -2383,9 +2332,9 @@
         config.lastSyncedAt = data.serverTime || new Date().toISOString();
         saveDbLocal(false);
         renderAll();
-        showToast('Data berjaya ditarik daripada Google Sheets!');
+        showToast('Data pulled from Google Sheets!');
       } catch (err) {
-        showToast('Ralat tarik GSheet: ' + err.message);
+        showToast('GSheet pull error: ' + err.message);
       } finally {
         isSyncing = false;
         updateSyncIndicator();
@@ -2395,10 +2344,10 @@
     async function pushOverwriteGSheet() {
       const url = document.getElementById('gsheetUrlInput').value.trim() || config.gsheetUrl;
       if (!url) {
-        showToast('Sila masukkan URL Google Apps Script dahulu.');
+        showToast('Please enter your Google Apps Script URL first.');
         return;
       }
-      if (!confirm('Tulis ganti semua rekod dalam Google Sheets dengan data di telefon ini?')) return;
+      if (!confirm('Overwrite all records in Google Sheets with the data on this device?')) return;
 
       config.gsheetUrl = url;
       config.gsheetSecret = document.getElementById('gsheetSecretInput').value.trim();
@@ -2420,13 +2369,13 @@
           })
         });
         const data = await res.json();
-        if (!data || !data.ok) throw new Error((data && data.error) || 'Gagal tulis ganti');
+        if (!data || !data.ok) throw new Error((data && data.error) || 'Overwrite failed');
         config.pendingSync = false;
         config.lastSyncedAt = new Date().toISOString();
         saveDbLocal(false);
-        showToast('Google Sheets berjaya dikemas kini sepenuhnya!');
+        showToast('Google Sheets fully updated!');
       } catch (err) {
-        showToast('Ralat tulis ganti: ' + err.message);
+        showToast('Overwrite error: ' + err.message);
       } finally {
         isSyncing = false;
         updateSyncIndicator();
@@ -2514,13 +2463,13 @@
       const prevYm = getPrevMonthYear(activeMonth, -1);
       const prevInc = db.incomes.find((i) => i.monthYear === prevYm);
       if (!prevInc || (!prevInc.netSalary && !prevInc.sideIncome)) {
-        showToast(`Tiada rekod gaji ditemui pada ${formatMonthDisplay(prevYm)}.`);
+        showToast(`No salary record found for ${formatMonthDisplay(prevYm)}.`);
         return;
       }
       document.getElementById('netSalaryInput').value = prevInc.netSalary || 0;
       document.getElementById('sideIncomeInput').value = prevInc.sideIncome || 0;
       document.getElementById('incomeNotesInput').value = prevInc.notes || '';
-      showToast(`Gaji ${formatMonthDisplay(prevYm)} disalin!`);
+      showToast(`Copied salary from ${formatMonthDisplay(prevYm)}!`);
     }
 
     function saveIncomeForm(e) {
@@ -2538,14 +2487,14 @@
       saveDbLocal(true);
       closeModal('incomeModal');
       renderAll();
-      showToast('Pendapatan bulanan disimpan!');
+      showToast('Monthly income saved!');
     }
 
     function openCommitmentModal(editId = null) {
       const isEdit = Boolean(editId);
       document.getElementById('commitmentModalTitle').textContent = isEdit
-        ? 'Ubah Komitmen / Hutang'
-        : 'Tambah Komitmen / Hutang';
+        ? 'Edit Commitment / Debt'
+        : 'Add Commitment / Debt';
       document.getElementById('presetBar').classList.toggle('hidden', isEdit);
 
       if (isEdit) {
@@ -2605,7 +2554,7 @@
       saveDbLocal(true);
       closeModal('commitmentModal');
       renderAll();
-      showToast('Rekod komitmen disimpan!');
+      showToast('Commitment saved!');
     }
 
     function togglePaidStatus(id) {
@@ -2615,25 +2564,25 @@
       item.updatedAt = new Date().toISOString();
       saveDbLocal(true);
       renderAll();
-      showToast(item.status === 'Paid' ? `✅ "${item.itemName}" ditanda Selesai!` : `↩️ "${item.itemName}" ditanda Belum Bayar`);
+      showToast(item.status === 'Paid' ? `✅ "${item.itemName}" marked as Paid!` : `↩️ "${item.itemName}" marked as Unpaid`);
     }
 
     function deleteCommitment(id) {
       const item = db.commitments.find((c) => c.id === id);
       if (!item) return;
-      if (!confirm(`Padam komitmen "${item.itemName}" (${formatRM(item.amount)})?`)) return;
+      if (!confirm(`Delete commitment "${item.itemName}" (${formatRM(item.amount)})?`)) return;
       db.commitments = db.commitments.filter((c) => c.id !== id);
       if (!db.deletedIds.includes(id)) db.deletedIds.push(id);
       saveDbLocal(true);
       renderAll();
-      showToast('Rekod dipadam.');
+      showToast('Record deleted.');
     }
 
     /* ==================== COPY FIXED COMMITMENTS TO NEW MONTH ==================== */
     function openCopyMonthModal() {
       const currentItems = getMonthCommitments(activeMonth);
       if (currentItems.length === 0) {
-        // Viewing an empty new month -> default copy FROM previous month TO activeMonth
+        // Viewing an empty month -> default copy FROM previous month TO activeMonth
         document.getElementById('copyFromMonth').value = getPrevMonthYear(activeMonth, -1);
         document.getElementById('copyToMonth').value = activeMonth;
       } else {
@@ -2659,7 +2608,7 @@
       const fromYm = document.getElementById('copyFromMonth').value;
       const toYm = document.getElementById('copyToMonth').value;
       if (!fromYm || !toYm || fromYm === toYm) {
-        showToast('Sila pilih bulan asal dan bulan sasaran yang berbeza.');
+        showToast('Please choose different source and target months.');
         return;
       }
 
@@ -2671,7 +2620,7 @@
 
       const sourceItems = db.commitments.filter((c) => c.monthYear === fromYm && allowedCats.has(c.category));
       if (!sourceItems.length) {
-        showToast(`Tiada rekod kategori terpilih ditemui dalam ${formatMonthDisplay(fromYm)}.`);
+        showToast(`No records in the selected categories found for ${formatMonthDisplay(fromYm)}.`);
         return;
       }
 
@@ -2722,7 +2671,7 @@
       closeModal('copyMonthModal');
       setMonthYear(toYm);
       saveDbLocal(true);
-      showToast(`${copiedCount} komitmen berjaya disalin ke ${formatMonthDisplay(toYm)}!`);
+      showToast(`${copiedCount} commitment(s) copied to ${formatMonthDisplay(toYm)}!`);
     }
 
     /* ==================== REMINDERS: .ICS CALENDAR & WEB NOTIFICATIONS ==================== */
@@ -2730,18 +2679,19 @@
       const item = db.commitments.find((c) => c.id === id);
       if (!item) return;
 
-      const due = (item.dueDate || `${item.monthYear}-28`).replace(/-/g, '');
-      const [y, m, d] = (item.dueDate || `${item.monthYear}-28`).split('-').map(Number);
+      const dueStr = item.dueDate || `${item.monthYear}-28`;
+      const due = dueStr.replace(/-/g, '');
+      const [y, m, d] = dueStr.split('-').map(Number);
       const nextDateObj = new Date(y, m - 1, d + 1);
       const dtEnd = `${nextDateObj.getFullYear()}${String(nextDateObj.getMonth() + 1).padStart(2, '0')}${String(nextDateObj.getDate()).padStart(2, '0')}`;
       const stamp = new Date().toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
-      const catLabel = I18N[config.lang].catLabels[item.category] || item.category;
+      const catLabel = CAT_LABELS[item.category] || item.category;
       const isRecurring = item.category === 'Fixed' || item.category === 'Debt' || item.category === 'Savings';
 
       const lines = [
         'BEGIN:VCALENDAR',
         'VERSION:2.0',
-        'PRODID:-//KiraKira PWA//Bajet & Komitmen//MS',
+        'PRODID:-//KiraKira PWA//Budget & Commitments//EN',
         'CALSCALE:GREGORIAN',
         'METHOD:PUBLISH',
         'BEGIN:VEVENT',
@@ -2749,18 +2699,18 @@
         `DTSTAMP:${stamp}`,
         `DTSTART;VALUE=DATE:${due}`,
         `DTEND;VALUE=DATE:${dtEnd}`,
-        `SUMMARY:💳 Bayar ${item.itemName} (${formatRM(item.amount)})`,
-        `DESCRIPTION:Komitmen KiraKira - Kategori: ${catLabel}\\nJumlah: ${formatRM(item.amount)}${item.notes ? '\\nNota: ' + item.notes : ''}`,
+        `SUMMARY:💳 Pay ${item.itemName} (${formatRM(item.amount)})`,
+        `DESCRIPTION:KiraKira Commitment - Category: ${catLabel}\\nAmount: ${formatRM(item.amount)}${item.notes ? '\\nNotes: ' + item.notes : ''}`,
         ...(isRecurring ? ['RRULE:FREQ=MONTHLY'] : []),
         'BEGIN:VALARM',
         'TRIGGER:-P1D',
         'ACTION:DISPLAY',
-        `DESCRIPTION:Peringatan Esok: ${item.itemName} (${formatRM(item.amount)})`,
+        `DESCRIPTION:Due Tomorrow: ${item.itemName} (${formatRM(item.amount)})`,
         'END:VALARM',
         'BEGIN:VALARM',
         'TRIGGER:PT9H',
         'ACTION:DISPLAY',
-        `DESCRIPTION:Hari Ini Perlu Dibayar: ${item.itemName} (${formatRM(item.amount)})`,
+        `DESCRIPTION:Due Today: ${item.itemName} (${formatRM(item.amount)})`,
         'END:VALARM',
         'END:VEVENT',
         'END:VCALENDAR'
@@ -2775,7 +2725,7 @@
       a.click();
       a.remove();
       URL.revokeObjectURL(url);
-      showToast('Fail kalendar (.ics) dimuat turun!');
+      showToast('Calendar file (.ics) downloaded!');
     }
 
     function getUrgentUnpaidItems(ym = activeMonth) {
@@ -2788,22 +2738,23 @@
 
     async function requestNotificationAccess() {
       if (!('Notification' in window)) {
-        showToast('Pelayar ini tidak menyokong Web Notifications.');
+        showToast('This browser does not support Web Notifications.');
         return;
       }
       const perm = await Notification.requestPermission();
       renderNotificationStatus();
+      renderHomeTab();
       if (perm === 'granted') {
-        showToast('Notifikasi peringatan diaktifkan!');
+        showToast('Reminder notifications enabled!');
         checkAndTriggerDueNotifications(true);
       } else {
-        showToast('Kebenaran notifikasi tidak diberikan.');
+        showToast('Notification permission was not granted.');
       }
     }
 
     async function testOrEnableNotification() {
       if (!('Notification' in window)) {
-        showToast('Web Notifications tidak disokong pada peranti ini.');
+        showToast('Web Notifications are not supported on this device.');
         return;
       }
       if (Notification.permission !== 'granted') {
@@ -2819,25 +2770,24 @@
       const today = getTodayISO();
       if (!force && localStorage.getItem(STORAGE_NOTIF_KEY) === today) return;
 
-      const currentYm = getCurrentMonthYear();
-      const urgent = getUrgentUnpaidItems(currentYm);
+      const urgent = getUrgentUnpaidItems(getCurrentMonthYear());
 
       if (urgent.length === 0) {
         if (force) {
-          sendLocalNotification('KiraKira — Tiada Bil Tertunggak 🎉', 'Semua komitmen 3 hari terdekat anda telah selesai!');
-          showToast('Notifikasi ujian dihantar!');
+          sendLocalNotification('KiraKira — No Bills Due 🎉', 'All your commitments for the next 3 days are settled!');
+          showToast('Test notification sent!');
         }
         return;
       }
 
       const totalUrgentRM = urgent.reduce((sum, i) => sum + (Number(i.amount) || 0), 0);
       const topNames = urgent.slice(0, 2).map((i) => i.itemName).join(', ');
-      const title = `⏰ ${urgent.length} Komitmen Perlu Dibayar (${formatRM(totalUrgentRM)})`;
-      const body = `${topNames}${urgent.length > 2 ? ` dan ${urgent.length - 2} lagi` : ''} hampir tamat tempoh atau tertunggak.`;
+      const title = `⏰ ${urgent.length} Commitment(s) Due (${formatRM(totalUrgentRM)})`;
+      const body = `${topNames}${urgent.length > 2 ? ` and ${urgent.length - 2} more` : ''} ${urgent.length === 1 ? 'is' : 'are'} due soon or overdue.`;
 
       await sendLocalNotification(title, body);
       localStorage.setItem(STORAGE_NOTIF_KEY, today);
-      if (force) showToast('Notifikasi peringatan dihantar!');
+      if (force) showToast('Reminder notification sent!');
     }
 
     async function sendLocalNotification(title, body) {
@@ -2896,24 +2846,8 @@
       document.getElementById(id).classList.add('hidden');
     }
 
-    function applyLanguageLabels() {
-      const dict = I18N[config.lang] || I18N.ms;
-      document.querySelectorAll('[data-i18n]').forEach((el) => {
-        const key = el.getAttribute('data-i18n');
-        if (dict[key]) el.textContent = dict[key];
-      });
-      document.getElementById('langSelect').value = config.lang;
-    }
-
-    function changeLanguage(lang) {
-      config.lang = lang === 'en' ? 'en' : 'ms';
-      saveConfigLocal();
-      renderAll();
-    }
-
     function renderAll() {
       if (!isUnlocked) return;
-      applyLanguageLabels();
       document.getElementById('activeMonthLabel').textContent = formatMonthDisplay(activeMonth);
       document.getElementById('monthPickerInput').value = activeMonth;
       updateSyncIndicator();
@@ -2926,19 +2860,19 @@
 
     function renderDueBadge(item) {
       if (item.status === 'Paid') {
-        return `<span class="badge badge-paid">✓ Selesai</span>`;
+        return `<span class="badge badge-paid">✓ Paid</span>`;
       }
-      if (!item.dueDate) return `<span class="badge badge-unpaid">Belum Bayar</span>`;
+      if (!item.dueDate) return `<span class="badge badge-unpaid">Unpaid</span>`;
       const days = daysUntilDate(item.dueDate);
-      if (days < 0) return `<span class="badge badge-overdue">⚠️ Tertunggak ${Math.abs(days)} hari</span>`;
-      if (days === 0) return `<span class="badge badge-overdue">🔥 Hari Ini!</span>`;
-      if (days === 1) return `<span class="badge badge-soon">⏰ Esok</span>`;
-      if (days <= 3) return `<span class="badge badge-soon">⏰ ${days} hari lagi</span>`;
-      return `<span class="badge badge-unpaid">${days} hari lagi</span>`;
+      if (days < 0) return `<span class="badge badge-overdue">⚠️ Overdue ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'}</span>`;
+      if (days === 0) return `<span class="badge badge-overdue">🔥 Due Today!</span>`;
+      if (days === 1) return `<span class="badge badge-soon">⏰ Tomorrow</span>`;
+      if (days <= 3) return `<span class="badge badge-soon">⏰ In ${days} days</span>`;
+      return `<span class="badge badge-unpaid">In ${days} days</span>`;
     }
 
     function buildCommitmentCardHTML(item, compact = false) {
-      const catLabel = I18N[config.lang].catLabels[item.category] || item.category;
+      const catLabel = CAT_LABELS[item.category] || item.category;
       const days = item.dueDate ? daysUntilDate(item.dueDate) : 999;
       let stateClass = '';
       if (item.status === 'Paid') stateClass = 'paid';
@@ -2949,7 +2883,7 @@
         <div class="item-card ${stateClass}">
           <div class="item-top">
             <div class="item-left">
-              <button type="button" class="check-circle ${item.status === 'Paid' ? 'checked' : ''}" onclick="togglePaidStatus('${escapeHtml(item.id)}')" aria-label="Tukar Status Bayaran">
+              <button type="button" class="check-circle ${item.status === 'Paid' ? 'checked' : ''}" onclick="togglePaidStatus('${escapeHtml(item.id)}')" aria-label="Toggle Payment Status">
                 ${item.status === 'Paid' ? '✓' : ''}
               </button>
               <div>
@@ -2968,14 +2902,14 @@
           ${(!compact && item.notes) ? `<div class="item-notes">📝 ${escapeHtml(item.notes)}</div>` : ''}
           <div class="item-actions">
             <button type="button" class="mini-btn pay" onclick="togglePaidStatus('${escapeHtml(item.id)}')">
-              ${item.status === 'Paid' ? '↩️ Batal Bayar' : '✓ Tandakan Selesai'}
+              ${item.status === 'Paid' ? '↩️ Mark Unpaid' : '✓ Mark as Paid'}
             </button>
-            <button type="button" class="mini-btn cal" onclick="downloadICS('${escapeHtml(item.id)}')" title="Tambah ke Kalendar">
-              📅 .ics
+            <button type="button" class="mini-btn cal" onclick="downloadICS('${escapeHtml(item.id)}')" title="Add to Calendar">
+              📅 Add to Calendar
             </button>
             ${!compact ? `
-              <button type="button" class="mini-btn" onclick="openCommitmentModal('${escapeHtml(item.id)}')">✏️</button>
-              <button type="button" class="mini-btn del" onclick="deleteCommitment('${escapeHtml(item.id)}')">🗑️</button>
+              <button type="button" class="mini-btn" onclick="openCommitmentModal('${escapeHtml(item.id)}')" title="Edit">✏️</button>
+              <button type="button" class="mini-btn del" onclick="deleteCommitment('${escapeHtml(item.id)}')" title="Delete">🗑️</button>
             ` : ''}
           </div>
         </div>
@@ -2984,11 +2918,10 @@
 
     function renderCategoryProgressBars(containerId, metrics) {
       const container = document.getElementById(containerId);
-      const dict = I18N[config.lang].catLabels;
       const cats = ['Fixed', 'Debt', 'Variable', 'Savings'];
 
       if (metrics.totalCommitments === 0) {
-        container.innerHTML = `<div class="empty-state" style="padding:10px 0;">Tiada data komitmen untuk bulan ini.</div>`;
+        container.innerHTML = `<div class="empty-state" style="padding:10px 0;">No commitment data for this month.</div>`;
         return;
       }
 
@@ -3000,7 +2933,7 @@
         return `
           <div class="cat-bar-item">
             <div class="cat-bar-top">
-              <span>${dict[cat]}</span>
+              <span>${CAT_LABELS[cat]}</span>
               <span>${formatRM(val)} <span style="color:var(--text-muted); font-weight:500;">(${pctText}%)</span></span>
             </div>
             <div class="cat-bar-track">
@@ -3021,22 +2954,22 @@
 
       heroCard.classList.remove('warn', 'danger');
       if (m.totalIncome === 0 && m.totalCommitments === 0) {
-        heroBadge.textContent = 'Tetapkan Gaji';
+        heroBadge.textContent = 'Set Salary';
       } else if (m.netBalance < 0) {
         heroCard.classList.add('danger');
-        heroBadge.textContent = 'Defisit!';
+        heroBadge.textContent = 'Deficit!';
       } else if (m.totalIncome > 0 && (m.netBalance / m.totalIncome) < 0.15) {
         heroCard.classList.add('warn');
-        heroBadge.textContent = 'Baki Nipis';
+        heroBadge.textContent = 'Tight Budget';
       } else {
-        heroBadge.textContent = 'Selamat Belanja';
+        heroBadge.textContent = 'Safe to Spend';
       }
 
       const meterWidth = Math.min(100, Math.max(0, m.usedPct));
       document.getElementById('heroMeterFill').style.width = `${meterWidth}%`;
       document.getElementById('heroUsedPct').textContent = m.totalIncome > 0
-        ? `${m.usedPct.toFixed(1)}% daripada gaji digunakan`
-        : 'Tetapkan gaji untuk kiraan %';
+        ? `${m.usedPct.toFixed(1)}% of income committed`
+        : 'Set your salary to calculate %';
 
       // Safe daily spend calculation
       const [ay, am] = activeMonth.split('-').map(Number);
@@ -3045,17 +2978,17 @@
       const isCurrentMonth = activeMonth === getCurrentMonthYear();
       const remainingDays = isCurrentMonth ? Math.max(1, daysInMonth - now.getDate() + 1) : daysInMonth;
       const dailySafe = m.netBalance > 0 ? m.netBalance / remainingDays : 0;
-      document.getElementById('heroDailySafe').textContent = `${formatRM(dailySafe)} / hari`;
+      document.getElementById('heroDailySafe').textContent = `${formatRM(dailySafe)} / day`;
 
       // 4 Summary Cards
       document.getElementById('cardTotalIncome').textContent = formatRM(m.totalIncome);
-      document.getElementById('cardIncomeSub').textContent = `Gaji: ${formatRM(m.inc.netSalary)} + ${formatRM(m.inc.sideIncome)}`;
+      document.getElementById('cardIncomeSub').textContent = `Salary: ${formatRM(m.inc.netSalary)} + ${formatRM(m.inc.sideIncome)}`;
       document.getElementById('cardTotalCommitments').textContent = formatRM(m.totalCommitments);
-      document.getElementById('cardCommitmentsCount').textContent = `${m.items.length} rekod bulan ini`;
+      document.getElementById('cardCommitmentsCount').textContent = `${m.items.length} record${m.items.length === 1 ? '' : 's'} this month`;
       document.getElementById('cardTotalPaid').textContent = formatRM(m.totalPaid);
-      document.getElementById('cardPaidCount').textContent = `${m.paidCount} selesai`;
+      document.getElementById('cardPaidCount').textContent = `${m.paidCount} paid`;
       document.getElementById('cardTotalUnpaid').textContent = formatRM(m.totalUnpaid);
-      document.getElementById('cardUnpaidCount').textContent = `${m.unpaidCount} belum selesai`;
+      document.getElementById('cardUnpaidCount').textContent = `${m.unpaidCount} unpaid`;
 
       // Notification Permission Banner
       const notifBanner = document.getElementById('notifBanner');
@@ -3075,7 +3008,7 @@
       if (urgent.length === 0) {
         dueList.innerHTML = `
           <div class="empty-state" style="padding: 12px 6px;">
-            <span>✨ Tiada komitmen tertunggak atau perlu dibayar dalam 3 hari terdekat.</span>
+            <span>✨ Nothing overdue or due within the next 3 days.</span>
           </div>
         `;
       } else {
@@ -3101,10 +3034,10 @@
         container.innerHTML = `
           <div class="section-card empty-state">
             <div style="font-size:1.8rem;">📭</div>
-            <div>Tiada rekod komitmen ditemui untuk <strong>${formatMonthDisplay(activeMonth)}</strong>.</div>
+            <div>No commitments found for <strong>${formatMonthDisplay(activeMonth)}</strong>.</div>
             <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
-              <button type="button" class="btn btn-primary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCommitmentModal()">+ Tambah Komitmen</button>
-              <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCopyMonthModal()">📋 Salin Bulan Lepas</button>
+              <button type="button" class="btn btn-primary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCommitmentModal()">+ Add Commitment</button>
+              <button type="button" class="btn btn-secondary" style="padding:9px 14px; font-size:0.82rem;" onclick="openCopyMonthModal()">📋 Copy Last Month</button>
             </div>
           </div>
         `;
@@ -3118,14 +3051,12 @@
       const m = computeMonthMetrics(activeMonth);
       const prevYm = getPrevMonthYear(activeMonth, -1);
       const prevM = computeMonthMetrics(prevYm);
-      const dict = I18N[config.lang].catLabels;
 
       // DSR Badge
       const dsrBadge = document.getElementById('dsrBadge');
       dsrBadge.textContent = `DSR ${m.dsr.toFixed(1)}%`;
       dsrBadge.classList.toggle('urgent', m.dsr > 40);
 
-      // Build Smart Automated Insights
       const insights = [];
 
       // 1. Debt Service Ratio (DSR)
@@ -3133,33 +3064,33 @@
         if (m.dsr === 0) {
           insights.push({
             level: 'good',
-            title: 'Bebas Hutang Bulan Ini (DSR 0%)',
-            desc: 'Tiada komitmen di bawah kategori Hutang direkodkan. Kedudukan aliran tunai sangat kukuh.'
+            title: 'Debt-Free This Month (DSR 0%)',
+            desc: 'No Debt-category commitments recorded. Your cash flow position is very strong.'
           });
         } else if (m.dsr <= 30) {
           insights.push({
             level: 'good',
-            title: `Nisbah Khidmat Hutang Sihat (${m.dsr.toFixed(1)}%)`,
-            desc: `${formatRM(m.byCategory.Debt)} daripada pendapatan anda digunakan untuk membayar hutang — berada di bawah paras selamat 30%.`
+            title: `Healthy Debt Service Ratio (${m.dsr.toFixed(1)}%)`,
+            desc: `${formatRM(m.byCategory.Debt)} of your income goes to debt repayments — below the 30% safe threshold.`
           });
         } else if (m.dsr <= 40) {
           insights.push({
             level: 'warn',
-            title: `DSR Sederhana (${m.dsr.toFixed(1)}%)`,
-            desc: `Bayaran hutang berjumlah ${formatRM(m.byCategory.Debt)}. Elakkan menambah pinjaman peribadi atau ansuran baharu.`
+            title: `Moderate DSR (${m.dsr.toFixed(1)}%)`,
+            desc: `Debt repayments total ${formatRM(m.byCategory.Debt)}. Avoid taking on new personal loans or installment plans.`
           });
         } else {
           insights.push({
             level: 'bad',
-            title: `Amaran DSR Tinggi (${m.dsr.toFixed(1)}%)`,
-            desc: `Lebih 40% gaji (${formatRM(m.byCategory.Debt)}) pergi kepada bayaran hutang. Utamakan penyelesaian hutang faedah tinggi (seperti Kad Kredit).`
+            title: `High DSR Warning (${m.dsr.toFixed(1)}%)`,
+            desc: `Over 40% of your income (${formatRM(m.byCategory.Debt)}) goes to debt. Prioritize paying off high-interest debt (e.g. credit cards).`
           });
         }
       } else {
         insights.push({
           level: 'warn',
-          title: 'Gaji Bulanan Belum Ditetapkan',
-          desc: 'Masukkan Gaji Bersih anda pada kad Jumlah Pendapatan untuk mengira DSR dan Baki Selamat Belanja.'
+          title: 'Monthly Salary Not Set',
+          desc: 'Enter your net salary on the Total Income card to calculate DSR and Safe-to-Spend balance.'
         });
       }
 
@@ -3168,21 +3099,21 @@
         if (m.netBalance < 0) {
           insights.push({
             level: 'bad',
-            title: `Amaran Defisit Bajet (${formatRM(m.netBalance)})`,
-            desc: `Jumlah komitmen melebihi pendapatan sebanyak ${formatRM(Math.abs(m.netBalance))}. Semak semula perbelanjaan berubah untuk bulan ini.`
+            title: `Budget Deficit Warning (${formatRM(m.netBalance)})`,
+            desc: `Your commitments exceed your income by ${formatRM(Math.abs(m.netBalance))}. Review your variable expenses this month.`
           });
         } else if (m.netBalance / m.totalIncome < 0.1) {
           insights.push({
             level: 'warn',
-            title: 'Baki Bersih Rendah (< 10% Gaji)',
-            desc: `Hanya tinggal ${formatRM(m.netBalance)} selepas komitmen. Berhati-hati dengan perbelanjaan luar jangka.`
+            title: 'Low Net Balance (< 10% of Income)',
+            desc: `Only ${formatRM(m.netBalance)} left after commitments. Be careful with unexpected expenses.`
           });
         } else {
           const savPct = ((m.byCategory.Savings / m.totalIncome) * 100).toFixed(1);
           insights.push({
             level: 'good',
-            title: `Aliran Tunai Positif (${formatRM(m.netBalance)} Selamat Belanja)`,
-            desc: `Kadar simpanan semasa ialah ${savPct}% (${formatRM(m.byCategory.Savings)}). Sasaran ideal kewangan ialah ≥ 10%–20%.`
+            title: `Positive Cash Flow (${formatRM(m.netBalance)} Safe to Spend)`,
+            desc: `Your current savings rate is ${savPct}% (${formatRM(m.byCategory.Savings)}). The ideal target is ≥ 10%–20%.`
           });
         }
       }
@@ -3194,9 +3125,9 @@
         const biggestItem = [...m.items].sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0))[0];
         insights.push({
           level: 'info',
-          title: `Kategori Tertinggi: ${dict[topCat]} (${formatRM(topCatAmt)})`,
+          title: `Highest Category: ${CAT_LABELS[topCat]} (${formatRM(topCatAmt)})`,
           desc: biggestItem
-            ? `Komitmen tunggal terbesar ialah "${biggestItem.itemName}" berjumlah ${formatRM(biggestItem.amount)}.`
+            ? `Your single largest commitment is "${biggestItem.itemName}" at ${formatRM(biggestItem.amount)}.`
             : ''
         });
       }
@@ -3206,8 +3137,8 @@
         if (prevM.totalCommitments === 0) {
           insights.push({
             level: 'info',
-            title: `Perbandingan ${formatMonthDisplay(prevYm)}`,
-            desc: `Tiada rekod pada bulan lepas untuk dibandingkan. Jumlah komitmen bulan ini ialah ${formatRM(m.totalCommitments)}.`
+            title: `Comparison with ${formatMonthDisplay(prevYm)}`,
+            desc: `No records last month to compare. Total commitments this month: ${formatRM(m.totalCommitments)}.`
           });
         } else {
           const diff = m.totalCommitments - prevM.totalCommitments;
@@ -3215,20 +3146,20 @@
           if (Math.abs(diff) < 0.01) {
             insights.push({
               level: 'good',
-              title: `Kekal Stabil Berbanding ${formatMonthDisplay(prevYm)}`,
-              desc: `Jumlah komitmen kekal sama pada ${formatRM(m.totalCommitments)}.`
+              title: `Stable vs ${formatMonthDisplay(prevYm)}`,
+              desc: `Total commitments unchanged at ${formatRM(m.totalCommitments)}.`
             });
           } else if (diff > 0) {
             insights.push({
               level: 'warn',
-              title: `Meningkat +${formatRM(diff)} (+${diffPct}%) vs Bulan Lepas`,
-              desc: `Komitmen bulan lepas (${formatMonthDisplay(prevYm)}) ialah ${formatRM(prevM.totalCommitments)}.`
+              title: `Up +${formatRM(diff)} (+${diffPct}%) vs Last Month`,
+              desc: `Last month's (${formatMonthDisplay(prevYm)}) commitments were ${formatRM(prevM.totalCommitments)}.`
             });
           } else {
             insights.push({
               level: 'good',
-              title: `Jimat ${formatRM(Math.abs(diff))} (-${diffPct}%) vs Bulan Lepas`,
-              desc: `Komitmen berkurang berbanding ${formatRM(prevM.totalCommitments)} pada ${formatMonthDisplay(prevYm)}.`
+              title: `Saved ${formatRM(Math.abs(diff))} (-${diffPct}%) vs Last Month`,
+              desc: `Commitments decreased from ${formatRM(prevM.totalCommitments)} in ${formatMonthDisplay(prevYm)}.`
             });
           }
         }
@@ -3247,18 +3178,17 @@
 
     function renderCharts(m) {
       if (typeof Chart === 'undefined') return;
-      const dict = I18N[config.lang].catLabels;
 
       // 1. Doughnut Chart
       const catCtx = document.getElementById('categoryChart');
       if (categoryChartInstance) categoryChartInstance.destroy();
 
-      const labels = [dict.Fixed, dict.Debt, dict.Variable, dict.Savings];
+      const labels = [CAT_LABELS.Fixed, CAT_LABELS.Debt, CAT_LABELS.Variable, CAT_LABELS.Savings];
       const values = [m.byCategory.Fixed, m.byCategory.Debt, m.byCategory.Variable, m.byCategory.Savings];
       const colors = [CAT_COLORS.Fixed, CAT_COLORS.Debt, CAT_COLORS.Variable, CAT_COLORS.Savings];
 
       if (m.netBalance > 0) {
-        labels.push('Baki Bersih');
+        labels.push('Net Balance');
         values.push(m.netBalance);
         colors.push(CAT_COLORS.Balance);
       }
@@ -3267,7 +3197,7 @@
       categoryChartInstance = new Chart(catCtx, {
         type: 'doughnut',
         data: {
-          labels: hasData ? labels : ['Tiada Data'],
+          labels: hasData ? labels : ['No Data'],
           datasets: [{
             data: hasData ? values : [1],
             backgroundColor: hasData ? colors : ['#1e293b'],
@@ -3286,7 +3216,7 @@
             },
             tooltip: {
               callbacks: {
-                label: (ctx) => hasData ? ` ${ctx.label}: ${formatRM(ctx.raw)}` : ' Tiada rekod'
+                label: (ctx) => hasData ? ` ${ctx.label}: ${formatRM(ctx.raw)}` : ' No records'
               }
             }
           }
@@ -3304,7 +3234,7 @@
       const comSeries = months.map((ym) => computeMonthMetrics(ym).totalCommitments);
       const shortLabels = months.map((ym) => {
         const [y, mo] = ym.split('-').map(Number);
-        return `${MONTH_NAMES_MS[mo - 1].slice(0, 3)} '${String(y).slice(-2)}`;
+        return `${MONTH_NAMES[mo - 1].slice(0, 3)} '${String(y).slice(-2)}`;
       });
 
       trendChartInstance = new Chart(trendCtx, {
@@ -3313,13 +3243,13 @@
           labels: shortLabels,
           datasets: [
             {
-              label: 'Pendapatan',
+              label: 'Income',
               data: incSeries,
               backgroundColor: 'rgba(56, 189, 248, 0.78)',
               borderRadius: 6
             },
             {
-              label: 'Komitmen & Hutang',
+              label: 'Commitments & Debt',
               data: comSeries,
               backgroundColor: 'rgba(244, 63, 94, 0.78)',
               borderRadius: 6
@@ -3370,16 +3300,16 @@
       const supported = await isPlatformBiometricSupported();
 
       if (authState.bioEnabled) {
-        status.textContent = 'Aktif — Cap Jari / Face ID sedia digunakan';
-        btn.textContent = 'Nyahaktif';
+        status.textContent = 'Active — Fingerprint / Face ID ready';
+        btn.textContent = 'Disable';
         btn.className = 'mini-btn del';
       } else if (supported) {
-        status.textContent = 'Peranti disokong — Klik untuk daftar biometrik';
-        btn.textContent = 'Aktifkan';
+        status.textContent = 'Device supported — tap to register biometrics';
+        btn.textContent = 'Enable';
         btn.className = 'mini-btn pay';
       } else {
-        status.textContent = 'Tidak disokong oleh pelayar/peranti ini (Guna PIN)';
-        btn.textContent = 'Cuba Daftar';
+        status.textContent = 'Not supported on this browser/device (use PIN)';
+        btn.textContent = 'Try Register';
         btn.className = 'mini-btn';
       }
     }
@@ -3387,32 +3317,31 @@
     function renderNotificationStatus() {
       const el = document.getElementById('notifStatusText');
       if (!('Notification' in window)) {
-        el.textContent = 'Tidak disokong oleh pelayar ini';
+        el.textContent = 'Not supported by this browser';
       } else if (Notification.permission === 'granted') {
-        el.textContent = 'Dibenarkan (Aktif)';
+        el.textContent = 'Allowed (Active)';
       } else if (Notification.permission === 'denied') {
-        el.textContent = 'Disekat dalam tetapan pelayar';
+        el.textContent = 'Blocked in browser settings';
       } else {
-        el.textContent = 'Belum diaktifkan';
+        el.textContent = 'Not enabled yet';
       }
     }
 
     /* ==================== DEMO DATA & BACKUP EXPORT/IMPORT ==================== */
     function loadSampleData() {
-      if (db.commitments.length > 0 && !confirm('Tambah contoh data gaji & komitmen pada bulan aktif (' + formatMonthDisplay(activeMonth) + ')?')) {
+      if (db.commitments.length > 0 && !confirm('Add sample salary & commitment data to the active month (' + formatMonthDisplay(activeMonth) + ')?')) {
         return;
       }
       const now = new Date().toISOString();
       const prevYm = getPrevMonthYear(activeMonth, -1);
 
-      // Current & Previous month sample income
       const upsertInc = (ym, net, side, notes) => {
         const idx = db.incomes.findIndex((i) => i.monthYear === ym);
         const rec = { monthYear: ym, netSalary: net, sideIncome: side, notes, updatedAt: now };
         if (idx >= 0) db.incomes[idx] = rec; else db.incomes.push(rec);
       };
-      upsertInc(prevYm, 4800, 350, 'Gaji bersih + freelance');
-      upsertInc(activeMonth, 4800, 450, 'Gaji bersih + elaun OT');
+      upsertInc(prevYm, 4800, 350, 'Net salary + freelance');
+      upsertInc(activeMonth, 4800, 450, 'Net salary + OT allowance');
 
       const todayDay = new Date().getDate();
       const nearDay = (offset) => {
@@ -3423,19 +3352,19 @@
       };
 
       const samples = [
-        { monthYear: prevYm, itemName: 'Sewa Rumah / Kondominium', category: 'Fixed', amount: 1200, dueDate: `${prevYm}-05`, status: 'Paid', notes: 'Auto-transfer Maybank' },
-        { monthYear: prevYm, itemName: 'Ansuran Kereta', category: 'Debt', amount: 680, dueDate: `${prevYm}-28`, status: 'Paid', notes: 'Public Bank Hire Purchase' },
-        { monthYear: prevYm, itemName: 'Kad Kredit Visa', category: 'Debt', amount: 490, dueDate: `${prevYm}-25`, status: 'Paid', notes: 'Bayaran penuh' },
-        { monthYear: prevYm, itemName: 'Simpanan ASB & Tabung Haji', category: 'Savings', amount: 600, dueDate: `${prevYm}-03`, status: 'Paid', notes: 'Potongan bulanan' },
-        { monthYear: prevYm, itemName: 'Belanja Dapur & Minyak', category: 'Variable', amount: 750, dueDate: `${prevYm}-28`, status: 'Paid', notes: '' },
+        { monthYear: prevYm, itemName: 'Rent / Condominium', category: 'Fixed', amount: 1200, dueDate: `${prevYm}-05`, status: 'Paid', notes: 'Maybank auto-transfer' },
+        { monthYear: prevYm, itemName: 'Car Loan', category: 'Debt', amount: 680, dueDate: `${prevYm}-28`, status: 'Paid', notes: 'Public Bank Hire Purchase' },
+        { monthYear: prevYm, itemName: 'Visa Credit Card', category: 'Debt', amount: 490, dueDate: `${prevYm}-25`, status: 'Paid', notes: 'Full payment' },
+        { monthYear: prevYm, itemName: 'ASB & Tabung Haji Savings', category: 'Savings', amount: 600, dueDate: `${prevYm}-03`, status: 'Paid', notes: 'Monthly deduction' },
+        { monthYear: prevYm, itemName: 'Groceries & Fuel', category: 'Variable', amount: 750, dueDate: `${prevYm}-28`, status: 'Paid', notes: '' },
 
-        { monthYear: activeMonth, itemName: 'Sewa Rumah / Kondominium', category: 'Fixed', amount: 1200, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Auto-transfer Maybank' },
-        { monthYear: activeMonth, itemName: 'Simpanan ASB & Tabung Haji', category: 'Savings', amount: 650, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Sasaran kecemasan 6 bulan' },
-        { monthYear: activeMonth, itemName: 'Ansuran Kereta', category: 'Debt', amount: 680, dueDate: nearDay(2), status: 'Unpaid', notes: 'Public Bank - Baki 38 bulan' },
-        { monthYear: activeMonth, itemName: 'Bil Elektrik TNB & Air', category: 'Fixed', amount: 165.50, dueDate: nearDay(1), status: 'Unpaid', notes: 'Akaun TNB myTNB' },
-        { monthYear: activeMonth, itemName: 'Internet Unifi & Telco', category: 'Fixed', amount: 139, dueDate: nearDay(-1), status: 'Unpaid', notes: 'Pakej 300Mbps' },
-        { monthYear: activeMonth, itemName: 'Kad Kredit Visa', category: 'Debt', amount: 420, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Elak caj faedah lewat' },
-        { monthYear: activeMonth, itemName: 'Belanja Harian & Dapur', category: 'Variable', amount: 700, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Bajet barang basah & petrol' }
+        { monthYear: activeMonth, itemName: 'Rent / Condominium', category: 'Fixed', amount: 1200, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Maybank auto-transfer' },
+        { monthYear: activeMonth, itemName: 'ASB & Tabung Haji Savings', category: 'Savings', amount: 650, dueDate: `${activeMonth}-05`, status: 'Paid', notes: '6-month emergency fund goal' },
+        { monthYear: activeMonth, itemName: 'Car Loan', category: 'Debt', amount: 680, dueDate: nearDay(2), status: 'Unpaid', notes: 'Public Bank - 38 months left' },
+        { monthYear: activeMonth, itemName: 'TNB Electricity & Water', category: 'Fixed', amount: 165.50, dueDate: nearDay(1), status: 'Unpaid', notes: 'myTNB account' },
+        { monthYear: activeMonth, itemName: 'Unifi Internet & Mobile', category: 'Fixed', amount: 139, dueDate: nearDay(-1), status: 'Unpaid', notes: '300Mbps plan' },
+        { monthYear: activeMonth, itemName: 'Visa Credit Card', category: 'Debt', amount: 420, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Avoid late interest charges' },
+        { monthYear: activeMonth, itemName: 'Daily Expenses & Groceries', category: 'Variable', amount: 700, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Groceries & fuel budget' }
       ];
 
       for (const s of samples) {
@@ -3445,7 +3374,7 @@
       saveDbLocal(true);
       renderAll();
       switchTab('home');
-      showToast('Data contoh berjaya dimuatkan!');
+      showToast('Sample data loaded!');
     }
 
     function exportBackupJson() {
@@ -3462,7 +3391,7 @@
       a.download = `kirakira-backup-${getTodayISO()}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Sandaran JSON dimuat turun!');
+      showToast('JSON backup downloaded!');
     }
 
     function importBackupJson(event) {
@@ -3473,15 +3402,15 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (!Array.isArray(parsed.incomes) && !Array.isArray(parsed.commitments)) {
-            throw new Error('Format fail tidak sah');
+            throw new Error('Invalid file format');
           }
           db.incomes = parsed.incomes || [];
           db.commitments = parsed.commitments || [];
           saveDbLocal(true);
           renderAll();
-          showToast('Sandaran JSON berjaya diimport!');
+          showToast('JSON backup imported!');
         } catch (err) {
-          showToast('Gagal import JSON: ' + err.message);
+          showToast('JSON import failed: ' + err.message);
         }
       };
       reader.readAsText(file);
@@ -3492,7 +3421,7 @@
     window.addEventListener('online', () => {
       updateSyncIndicator();
       if (isUnlocked && config.gsheetUrl && config.pendingSync) {
-        showToast('Kembali online — menyegerakkan ke Google Sheets...');
+        showToast('Back online — syncing to Google Sheets...');
         syncWithGSheet(true);
       }
     });
