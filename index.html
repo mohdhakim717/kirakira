@@ -1149,7 +1149,7 @@
   <div id="toast" class="toast hidden"></div>
 
   <!-- ==================== BIOMETRIC & PIN LOCK SCREEN ==================== -->
-  <section id="lockScreen" class="lock-screen" aria-label="Security Lock Screen">
+  <section id="lockScreen" class="lock-screen hidden" aria-label="App Lock Screen">
     <div class="lock-brand">
       <div class="lock-logo">
         <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1178,6 +1178,7 @@
         </svg>
         <span id="bioBtnLabel">Unlock with Fingerprint / Face ID</span>
       </button>
+      <button id="cancelSetupBtn" type="button" class="mini-btn hidden" onclick="cancelPinSetup()">Cancel Setup</button>
     </div>
 
     <div class="keypad" role="group" aria-label="PIN Keypad">
@@ -1197,7 +1198,7 @@
   </section>
 
   <!-- ==================== MAIN APP SHELL ==================== -->
-  <div id="appShell" class="app-container hidden">
+  <div id="appShell" class="app-container">
     <!-- Sticky Header -->
     <header class="top-header">
       <div class="header-row">
@@ -1424,8 +1425,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="gsheetSecretInput">API Secret (Optional — only if set in Script Properties)</label>
-          <input id="gsheetSecretInput" type="password" class="form-input" placeholder="Leave blank if not used" />
+          <label class="form-label" for="gsheetSecretInput">Sync Token (Optional — only if configured in Script Properties)</label>
+          <input id="gsheetSecretInput" type="text" autocomplete="off" spellcheck="false" class="form-input" placeholder="Leave blank if not used" />
         </div>
 
         <div style="display:flex; flex-direction:column; gap:8px;">
@@ -1465,10 +1466,13 @@
 
         <div class="settings-row">
           <div>
-            <div class="settings-label">Change Security PIN (4–6 Digits)</div>
-            <div class="settings-sub">Fallback PIN if biometrics fail</div>
+            <div class="settings-label">App Lock PIN (4–6 Digits)</div>
+            <div id="pinSettingStatus" class="settings-sub">Lock app on launch with PIN & fallback</div>
           </div>
-          <button type="button" class="mini-btn cal" onclick="startPinReset()">Change PIN</button>
+          <div style="display:flex; gap:6px;">
+            <button id="pinSetupBtn" type="button" class="mini-btn cal" onclick="startPinReset()">Set PIN</button>
+            <button id="pinDisableBtn" type="button" class="mini-btn del hidden" onclick="disablePinLock()">Turn Off</button>
+          </div>
         </div>
 
         <div class="settings-row">
@@ -1620,7 +1624,7 @@
 
         <div class="form-group">
           <label class="form-label" for="itemNameInput">Commitment / Debt Name</label>
-          <input id="itemNameInput" type="text" class="form-input" placeholder="e.g. Myvi Car Loan" required />
+          <input id="itemNameInput" type="text" class="form-input" placeholder="e.g. Monthly Car Loan" required />
         </div>
 
         <div class="form-row-2">
@@ -1661,8 +1665,8 @@
         </div>
 
         <div class="form-group">
-          <label class="form-label" for="itemNotesInput">Notes (Account No. / Remaining Installments / Reference)</label>
-          <input id="itemNotesInput" type="text" class="form-input" placeholder="e.g. Maybank auto-debit / 24 months left" />
+          <label class="form-label" for="itemNotesInput">Notes (Reference / Remaining Months)</label>
+          <input id="itemNotesInput" type="text" class="form-input" placeholder="e.g. Monthly auto-debit / 24 months left" />
         </div>
 
         <button type="submit" class="btn btn-primary btn-full">Save Record</button>
@@ -2026,16 +2030,19 @@
 
       const bioBtn = document.getElementById('bioUnlockBtn');
       const bioLabel = document.getElementById('bioBtnLabel');
+      const cancelBtn = document.getElementById('cancelSetupBtn');
 
       if (!authState.pinHash) {
         lockMode = 'setup_create';
-        document.getElementById('lockSubtitle').textContent = 'Welcome! Create a 4–6 digit PIN to protect your salary data.';
+        document.getElementById('lockSubtitle').textContent = 'Create a 4–6 digit PIN to lock KiraKira on this device.';
         setLockMessage('Enter a new PIN (4 to 6 digits)', '');
         bioBtn.classList.add('hidden');
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
       } else {
         lockMode = 'unlock';
-        document.getElementById('lockSubtitle').textContent = 'Enter your security PIN or use Fingerprint / Face ID';
+        document.getElementById('lockSubtitle').textContent = 'Enter your PIN or use Fingerprint / Face ID';
         setLockMessage('', '');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
 
         if (authState.bioEnabled && authState.bioCredId) {
           bioLabel.textContent = 'Unlock with Fingerprint / Face ID';
@@ -2124,6 +2131,9 @@
         pinBuffer = '';
         tempSetupPin = '';
 
+        const cancelBtn = document.getElementById('cancelSetupBtn');
+        if (cancelBtn) cancelBtn.classList.add('hidden');
+
         // Offer 1-tap biometric enrollment if the device supports it
         const bioAvailable = await isPlatformBiometricSupported();
         if (bioAvailable && !authState.bioEnabled) {
@@ -2178,6 +2188,8 @@
 
     function completeUnlock() {
       isUnlocked = true;
+      const cancelBtn = document.getElementById('cancelSetupBtn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
       document.getElementById('lockScreen').classList.add('hidden');
       document.getElementById('appShell').classList.remove('hidden');
       renderAll();
@@ -2190,6 +2202,10 @@
     }
 
     function lockAppNow() {
+      if (!authState.pinHash) {
+        startPinReset();
+        return;
+      }
       initLockScreen(false);
     }
 
@@ -2197,14 +2213,34 @@
       isUnlocked = false;
       pinBuffer = '';
       tempSetupPin = '';
-      authState.pinHash = '';
       document.getElementById('appShell').classList.add('hidden');
       document.getElementById('lockScreen').classList.remove('hidden');
       lockMode = 'setup_create';
-      document.getElementById('lockSubtitle').textContent = 'Set your new 4–6 digit PIN';
+      document.getElementById('lockSubtitle').textContent = 'Set a 4–6 digit PIN for App Lock';
       document.getElementById('bioUnlockBtn').classList.add('hidden');
+      const cancelBtn = document.getElementById('cancelSetupBtn');
+      if (cancelBtn) cancelBtn.classList.remove('hidden');
       setLockMessage('Enter a new PIN (4 to 6 digits)', '');
       renderPinDots();
+    }
+
+    function cancelPinSetup() {
+      pinBuffer = '';
+      tempSetupPin = '';
+      const cancelBtn = document.getElementById('cancelSetupBtn');
+      if (cancelBtn) cancelBtn.classList.add('hidden');
+      completeUnlock();
+    }
+
+    function disablePinLock() {
+      if (!confirm('Turn off PIN and Biometric lock on this device?')) return;
+      authState.pinHash = '';
+      authState.pinSalt = '';
+      authState.bioEnabled = false;
+      authState.bioCredId = '';
+      saveAuthLocal();
+      renderSettingsSecurity();
+      showToast('App Lock turned off.');
     }
 
     async function toggleBiometricSetting() {
@@ -2215,6 +2251,11 @@
         renderSettingsSecurity();
         showToast('Biometric login disabled.');
       } else {
+        if (!authState.pinHash) {
+          showToast('Create a 4–6 digit fallback PIN first, then enable biometrics.');
+          startPinReset();
+          return;
+        }
         await registerBiometricCredential();
       }
     }
@@ -3336,7 +3377,22 @@
     async function renderSettingsSecurity() {
       const btn = document.getElementById('bioToggleBtn');
       const status = document.getElementById('bioSettingStatus');
+      const pinBtn = document.getElementById('pinSetupBtn');
+      const pinOffBtn = document.getElementById('pinDisableBtn');
+      const pinStatus = document.getElementById('pinSettingStatus');
       const supported = await isPlatformBiometricSupported();
+
+      if (pinBtn && pinStatus && pinOffBtn) {
+        if (authState.pinHash) {
+          pinStatus.textContent = 'Active — Locks automatically when app opens';
+          pinBtn.textContent = 'Change PIN';
+          pinOffBtn.classList.remove('hidden');
+        } else {
+          pinStatus.textContent = 'Not set — Tap Set PIN (or top 🔒 icon) to enable';
+          pinBtn.textContent = 'Set PIN';
+          pinOffBtn.classList.add('hidden');
+        }
+      }
 
       if (authState.bioEnabled) {
         status.textContent = 'Active — Fingerprint / Face ID ready';
@@ -3391,18 +3447,18 @@
       };
 
       const samples = [
-        { monthYear: prevYm, itemName: 'Rent / Condominium', category: 'Fixed', amount: 1200, dueDate: `${prevYm}-05`, status: 'Paid', notes: 'Maybank auto-transfer' },
-        { monthYear: prevYm, itemName: 'Car Loan', category: 'Debt', amount: 680, dueDate: `${prevYm}-28`, status: 'Paid', notes: 'Public Bank Hire Purchase' },
-        { monthYear: prevYm, itemName: 'Visa Credit Card', category: 'Debt', amount: 490, dueDate: `${prevYm}-25`, status: 'Paid', notes: 'Full payment' },
-        { monthYear: prevYm, itemName: 'ASB & Tabung Haji Savings', category: 'Savings', amount: 600, dueDate: `${prevYm}-03`, status: 'Paid', notes: 'Monthly deduction' },
-        { monthYear: prevYm, itemName: 'Groceries & Fuel', category: 'Variable', amount: 750, dueDate: `${prevYm}-28`, status: 'Paid', notes: '' },
+        { monthYear: prevYm, itemName: 'House Rent / Mortgage', category: 'Fixed', amount: 1200, dueDate: `${prevYm}-05`, status: 'Paid', notes: 'Monthly standing instruction' },
+        { monthYear: prevYm, itemName: 'Car Installment', category: 'Debt', amount: 680, dueDate: `${prevYm}-28`, status: 'Paid', notes: 'Hire purchase installment' },
+        { monthYear: prevYm, itemName: 'Credit Card Statement', category: 'Debt', amount: 490, dueDate: `${prevYm}-25`, status: 'Paid', notes: 'Settled in full' },
+        { monthYear: prevYm, itemName: 'Emergency & Investment Fund', category: 'Savings', amount: 600, dueDate: `${prevYm}-03`, status: 'Paid', notes: 'Monthly savings transfer' },
+        { monthYear: prevYm, itemName: 'Groceries & Transport', category: 'Variable', amount: 750, dueDate: `${prevYm}-28`, status: 'Paid', notes: '' },
 
-        { monthYear: activeMonth, itemName: 'Rent / Condominium', category: 'Fixed', amount: 1200, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Maybank auto-transfer' },
-        { monthYear: activeMonth, itemName: 'ASB & Tabung Haji Savings', category: 'Savings', amount: 650, dueDate: `${activeMonth}-05`, status: 'Paid', notes: '6-month emergency fund goal' },
-        { monthYear: activeMonth, itemName: 'Car Loan', category: 'Debt', amount: 680, dueDate: nearDay(2), status: 'Unpaid', notes: 'Public Bank - 38 months left' },
-        { monthYear: activeMonth, itemName: 'TNB Electricity & Water', category: 'Fixed', amount: 165.50, dueDate: nearDay(1), status: 'Unpaid', notes: 'myTNB account' },
-        { monthYear: activeMonth, itemName: 'Unifi Internet & Mobile', category: 'Fixed', amount: 139, dueDate: nearDay(-1), status: 'Unpaid', notes: '300Mbps plan' },
-        { monthYear: activeMonth, itemName: 'Visa Credit Card', category: 'Debt', amount: 420, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Avoid late interest charges' },
+        { monthYear: activeMonth, itemName: 'House Rent / Mortgage', category: 'Fixed', amount: 1200, dueDate: `${activeMonth}-05`, status: 'Paid', notes: 'Monthly standing instruction' },
+        { monthYear: activeMonth, itemName: 'Emergency & Investment Fund', category: 'Savings', amount: 650, dueDate: `${activeMonth}-05`, status: 'Paid', notes: '6-month emergency fund target' },
+        { monthYear: activeMonth, itemName: 'Car Installment', category: 'Debt', amount: 680, dueDate: nearDay(2), status: 'Unpaid', notes: '38 months remaining' },
+        { monthYear: activeMonth, itemName: 'Electricity & Water Bill', category: 'Fixed', amount: 165.50, dueDate: nearDay(1), status: 'Unpaid', notes: 'Home utilities' },
+        { monthYear: activeMonth, itemName: 'Home Fiber & Mobile Plan', category: 'Fixed', amount: 139, dueDate: nearDay(-1), status: 'Unpaid', notes: '300Mbps broadband' },
+        { monthYear: activeMonth, itemName: 'Credit Card Statement', category: 'Debt', amount: 420, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Pay before statement due date' },
         { monthYear: activeMonth, itemName: 'Daily Expenses & Groceries', category: 'Variable', amount: 700, dueDate: `${activeMonth}-28`, status: 'Unpaid', notes: 'Groceries & fuel budget' }
       ];
 
@@ -3499,9 +3555,14 @@
       });
     }
 
-    // Boot Application
+    // Boot Application: show Lock Screen immediately if user enabled PIN/Biometrics;
+    // otherwise open directly to the budget planner dashboard.
     loadFromLocalStorage();
-    initLockScreen(true);
+    if (authState.pinHash) {
+      initLockScreen(true);
+    } else {
+      completeUnlock();
+    }
   </script>
 </body>
 </html>
